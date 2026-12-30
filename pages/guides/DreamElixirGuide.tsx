@@ -94,7 +94,7 @@ export default function DreamElixirGuide() {
 
                         {/* Title */}
                         <div className="text-center mb-12">
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-indigo-300 via-purple-200 to-blue-300 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-indigo-300 via-purple-200 to-blue-300 bg-clip-text text-transparent mb-4">
                                 The Dream Elixir
                             </h1>
                             <p className="text-xl text-indigo-100/70 max-w-2xl mx-auto">

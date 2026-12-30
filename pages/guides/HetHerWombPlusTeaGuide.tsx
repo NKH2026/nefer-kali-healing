@@ -126,7 +126,7 @@ export default function HetHerWombPlusTeaGuide() {
                                 <Sun className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-300" />
                                 <span className="text-amber-200 text-xs md:text-sm font-medium">Blessed by Ọ̀ṣun • Divine Waters</span>
                             </div>
-                            <h1 className="text-3xl md:text-4xl lg:text-6xl font-bold bg-gradient-to-r from-amber-200 via-pink-300 to-amber-200 bg-clip-text text-transparent mb-3 md:mb-4">
+                            <h1 data-living className="text-3xl md:text-4xl lg:text-6xl font-bold bg-gradient-to-r from-amber-200 via-pink-300 to-amber-200 bg-clip-text text-transparent mb-3 md:mb-4">
                                 Het Her Womb PLUS Tea
                             </h1>
                             <p className="text-lg md:text-xl text-pink-100/70 max-w-2xl mx-auto">

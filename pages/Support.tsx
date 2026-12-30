@@ -39,7 +39,7 @@ const Support: React.FC = () => {
                     <div className="inline-flex items-center justify-center w-20 h-20 rounded-full border border-[#D4AF37]/30 mb-8 floating-heart shadow-[0_0_20px_rgba(212,175,55,0.1)]">
                         <Heart className="text-[#D4AF37]" size={32} />
                     </div>
-                    <h1 className="text-6xl md:text-7xl font-display mb-6 support-content">Support Our Mission</h1>
+                    <h1 data-living className="text-6xl md:text-7xl font-display mb-6 support-content">Support Our Mission</h1>
                     <p className="text-white/60 max-w-2xl mx-auto text-sm md:text-base tracking-widest uppercase font-light leading-relaxed support-content">
                         Your generosity fuels the preservation of ancestral wisdom and provides
                         holistic wellness to underserved communities. Every contribution is a seed of collective healing.

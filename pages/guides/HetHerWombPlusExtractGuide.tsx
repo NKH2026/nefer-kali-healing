@@ -142,7 +142,7 @@ export default function HetHerWombPlusExtractGuide() {
                                 <span className="text-amber-200 text-sm font-medium">Blessed by Ọ̀ṣun • Divine Feminine</span>
                                 <span className="text-lg">🍯</span>
                             </div>
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-emerald-300 via-pink-300 to-amber-200 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-emerald-300 via-pink-300 to-amber-200 bg-clip-text text-transparent mb-4">
                                 Het Her Womb PLUS
                             </h1>
                             <p className="text-xl text-emerald-100/70 max-w-2xl mx-auto">

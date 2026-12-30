@@ -34,7 +34,7 @@ const About: React.FC = () => {
                     </div>
 
                     <h3 className="text-sm uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">Our Mission</h3>
-                    <h1 className="text-5xl md:text-7xl font-display mb-8 animate-content">Our Journey</h1>
+                    <h1 data-living className="text-5xl md:text-7xl font-display mb-8 animate-content">Our Journey</h1>
 
                     <div className="max-w-2xl text-lg md:text-xl text-white/70 font-light leading-relaxed animate-content space-y-6">
                         <p>

@@ -261,7 +261,7 @@ const HealingGuides: React.FC = () => {
                 <div className="inline-block mb-6">
                     <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#8B7322] shadow-[0_0_30px_rgba(212,175,55,0.4)]" />
                 </div>
-                <h1 className="text-4xl md:text-6xl font-display mb-4">
+                <h1 data-living className="text-4xl md:text-6xl font-display mb-4">
                     <span className="text-[#D4AF37]">Sacred</span>{' '}
                     <span className="text-white italic">Healing Library</span>
                 </h1>

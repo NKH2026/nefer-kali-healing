@@ -182,7 +182,7 @@ const Shop: React.FC = () => {
                 <div className="max-w-7xl mx-auto mb-16 shop-header px-8 relative z-50">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/10 pb-12">
                         <div>
-                            <h1 className="text-4xl md:text-6xl font-display mb-4">Divine Offerings</h1>
+                            <h1 data-living className="text-4xl md:text-6xl font-display mb-4">Divine Offerings</h1>
                             <p className="text-white/40 max-w-2xl text-sm tracking-widest uppercase font-light leading-relaxed">
                                 Sacred botanical remedies. Your contributions directly support
                                 our non-profit mission to preserve indigenous healing wisdom and serve our community.
@@ -260,7 +260,7 @@ const Shop: React.FC = () => {
                 </div>
 
                 {/* Product Grid */}
-                <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16 px-8 pb-24">
+                <div className="shop-grid max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16 px-8 pb-24">
                     {filteredProducts.length === 0 && !loading && (
                         <div className="col-span-full text-center py-16">
                             <p className="text-white/40 text-lg">No products found in this category.</p>

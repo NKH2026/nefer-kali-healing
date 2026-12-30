@@ -96,15 +96,15 @@ const BlogPost: React.FC = () => {
     return (
         <div className="min-h-screen bg-[#0d1a10] text-gray-300 selection:bg-[#D4AF37]/30">
             {/* Hero Section with Cover Image */}
-            <div className="relative h-[60vh] w-full">
-                <div className="absolute inset-0 bg-black/40 z-10" />
+            <div className="relative min-h-[60vh] w-full flex">
+                <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
                 <img
                     src={post.cover_image_url || 'https://images.unsplash.com/photo-1534067783941-51c9c23ecefd?auto=format&fit=crop&q=80&w=1600'}
                     alt={post.title}
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                 />
 
-                <div className="absolute inset-0 z-20 flex flex-col justify-end pb-20 px-4">
+                <div className="relative w-full z-20 flex flex-col justify-end pt-32 pb-14 px-6">
                     <div className="max-w-4xl mx-auto w-full">
                         <Link to="/wisdom" className="inline-flex items-center gap-2 text-white/60 hover:text-[#D4AF37] transition-colors mb-8 uppercase tracking-widest text-xs">
                             <ArrowLeft size={16} /> Back to Wisdom
@@ -137,7 +137,7 @@ const BlogPost: React.FC = () => {
             </div>
 
             {/* Content Section */}
-            <div className="max-w-3xl mx-auto px-4 py-20">
+            <div className="max-w-3xl mx-auto px-7 py-16">
                 <div
                     className={`prose prose-invert prose-lg max-w-none prose-headings:font-display prose-headings:text-white prose-a:text-[#D4AF37] prose-img:rounded-2xl prose-blockquote:border-l-[#D4AF37] prose-blockquote:bg-white/5 prose-blockquote:px-8 prose-blockquote:py-4 prose-blockquote:rounded-r-lg prose-strong:text-white ProseMirror ${post.text_color === 'cream' ? 'prose-p:text-[#F5F5DC] prose-li:text-[#F5F5DC]' :
                         post.text_color === 'white' ? 'prose-p:text-white prose-li:text-white' :

@@ -158,7 +158,7 @@ export default function RohiniTinctureGuide() {
 
                         {/* Title */}
                         <div className="text-center mb-12">
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-pink-300 via-rose-200 to-amber-100 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-pink-300 via-rose-200 to-amber-100 bg-clip-text text-transparent mb-4">
                                 Rohini Tincture
                             </h1>
                             <p className="text-xl text-pink-100/70 max-w-2xl mx-auto">

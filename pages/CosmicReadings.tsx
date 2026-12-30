@@ -34,7 +34,7 @@ const CosmicReadings: React.FC = () => {
 
             <div className="max-w-7xl mx-auto relative z-10">
                 <div className="text-center mb-16">
-                    <h1 className="text-5xl md:text-7xl font-display mb-6 tracking-tight">
+                    <h1 data-living className="text-5xl md:text-7xl font-display mb-6 tracking-tight">
                         Cosmic <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] to-[#F4CF57]">Sky Watch</span>
                     </h1>
                     <p className="text-white/40 max-w-2xl mx-auto text-sm tracking-widest uppercase font-light">

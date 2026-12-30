@@ -186,7 +186,7 @@ export default function PathQuiz({ onNavigate, home = false }: { onNavigate: (to
   };
 
   if (!open) return inHero ? null : (
-    <button className={`pq-launch${home ? ' pq-launch-small' : ''}`} onClick={begin}><span>Find my path</span></button>
+    <button className="pq-launch pq-launch-small" onClick={begin}><span>Find my path</span></button>
   );
 
   const option = (value: string, label: string, i: number, then?: () => void) => (

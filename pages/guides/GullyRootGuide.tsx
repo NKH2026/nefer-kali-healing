@@ -89,7 +89,7 @@ export default function GullyRootGuide() {
 
                         {/* Title */}
                         <div className="text-center mb-12">
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-emerald-200 via-green-100 to-lime-200 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-emerald-200 via-green-100 to-lime-200 bg-clip-text text-transparent mb-4">
                                 Gully Root Extract
                             </h1>
                             <p className="text-xl text-emerald-100/70 max-w-2xl mx-auto">

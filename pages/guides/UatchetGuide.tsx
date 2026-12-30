@@ -94,7 +94,7 @@ export default function UatchetGuide() {
 
                         {/* Title */}
                         <div className="text-center mb-12">
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-gray-200 via-slate-100 to-gray-300 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-gray-200 via-slate-100 to-gray-300 bg-clip-text text-transparent mb-4">
                                 Uatchet Tincture
                             </h1>
                             <p className="text-xl text-gray-300/70 max-w-2xl mx-auto">

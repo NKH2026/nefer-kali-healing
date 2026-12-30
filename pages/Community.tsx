@@ -118,7 +118,7 @@ const Community: React.FC = () => {
                     </div>
 
                     <h3 className="text-sm uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">Gatherings</h3>
-                    <h1 className="text-6xl md:text-8xl font-display mb-8 animate-content italic">Unity Circle</h1>
+                    <h1 data-living className="text-6xl md:text-8xl font-display mb-8 animate-content italic">Unity Circle</h1>
                     <p className="max-w-2xl text-lg md:text-xl text-white/70 font-light leading-relaxed animate-content mb-12">
                         A collective sanctuary for monthly gatherings, shared rituals, and a support network dedicated to collective evolution and soulful connection.
                     </p>
@@ -186,7 +186,7 @@ const Community: React.FC = () => {
                                             </h3>
 
                                             <p className="text-[#666] text-sm mb-4">
-                                                {dateInfo.full} | {getLocationLabel(event.location_type).replace(/[🌐📍🔄]\s*/, '')}
+                                                {dateInfo.full} | {getLocationLabel(event.location_type).replace(/[🌐📍🔄]\s*/u, '')}
                                             </p>
 
                                             <div className="text-center">

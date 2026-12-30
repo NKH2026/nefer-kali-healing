@@ -67,6 +67,7 @@ const ScrollToTop = () => {
 
 import { supabase } from './lib/supabase';
 import { ThemeProvider } from './lib/ThemeProvider';
+import PageLayer, { SiteMain } from './components/living/PageLayer';
 import PathQuiz, { QuizBoundary } from './components/quiz/PathQuiz';
 
 const PathQuizLauncher = () => {
@@ -101,11 +102,12 @@ const App: React.FC = () => {
         <Router>
           <ScrollToTop />
           <PathQuizLauncher />
-          <div className="relative text-white overflow-x-hidden">
+          <QuizBoundary><PageLayer /></QuizBoundary>
+          <div className="relative text-white overflow-x-clip">
           <Navbar />
           <CartDrawer />
 
-          <main className="overflow-x-hidden">
+          <SiteMain>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<About />} />
@@ -165,7 +167,7 @@ const App: React.FC = () => {
                 <Route path="drafts" element={<AdminDrafts />} />
               </Route>
             </Routes>
-          </main>
+          </SiteMain>
 
           <Footer />
         </div>

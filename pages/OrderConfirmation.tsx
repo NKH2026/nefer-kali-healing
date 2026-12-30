@@ -153,7 +153,7 @@ const OrderConfirmation: React.FC = () => {
                     <div className="w-20 h-20 bg-gradient-to-tr from-[#D4AF37] to-[#8B7322] rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-[#D4AF37]/20">
                         <CheckCircle className="w-10 h-10 text-black" />
                     </div>
-                    <h1 className="text-4xl font-display text-white mb-4">Thank You!</h1>
+                    <h1 data-living className="text-4xl font-display text-white mb-4">Thank You!</h1>
                     <p className="text-white/60 font-urbanist text-lg">
                         Your order has been received and is being processed.
                     </p>

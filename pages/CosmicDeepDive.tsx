@@ -23,7 +23,7 @@ const CosmicDeepDive: React.FC = () => {
                 </Link>
 
                 <div className="mb-12">
-                    <h1 className="text-5xl font-display mb-4">Planetary Deep Dive</h1>
+                    <h1 data-living className="text-5xl font-display mb-4">Planetary Deep Dive</h1>
                     <p className="text-white/60 max-w-2xl leading-relaxed">
                         Detailed analysis of the current celestial positions. Any planet marked with <span className="text-red-400 font-bold text-xs uppercase bg-red-500/10 px-2 py-0.5 rounded">Rx</span> is currently in retrograde motion, inviting us to review and reflect.
                     </p>

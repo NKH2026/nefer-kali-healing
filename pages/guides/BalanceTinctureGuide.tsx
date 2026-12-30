@@ -147,7 +147,7 @@ export default function BalanceTinctureGuide() {
                                 <span className="text-blue-200 text-sm font-medium">Blessed by Ma'at • Truth & Balance</span>
                                 <span className="text-lg">🪶</span>
                             </div>
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-blue-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-blue-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent mb-4">
                                 Balance Tincture
                             </h1>
                             <p className="text-xl text-blue-100/70 max-w-2xl mx-auto">

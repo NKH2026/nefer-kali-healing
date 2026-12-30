@@ -134,7 +134,7 @@ export default function SeaMossGuide() {
                                 <Waves className="w-4 h-4 text-cyan-300" />
                                 <span className="text-cyan-200 text-sm font-medium">Blessed by Yemọja • Sacred Waters</span>
                             </div>
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-cyan-200 via-white to-cyan-200 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-cyan-200 via-white to-cyan-200 bg-clip-text text-transparent mb-4">
                                 Sea Moss Guide
                             </h1>
                             <p className="text-xl text-blue-100/70 max-w-2xl mx-auto">

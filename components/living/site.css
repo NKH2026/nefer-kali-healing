@@ -1,0 +1,98 @@
+/*
+ * The homepage look for every public page. Pages keep their own markup and behaviour;
+ * these rules restyle the patterns they already share (gold buttons, outlined buttons,
+ * bordered cards, small spaced capitals, faint text). Scoped to .nk so admin is untouched.
+ */
+.nk-canvas{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.nk-live .nk-canvas{opacity:1}
+.nk-veil{position:fixed;inset:0 0 auto;height:104px;z-index:90;pointer-events:none;background:linear-gradient(#0a0a0af2 35%,#0a0a0a00)}
+.nk{--gold:#d4af37;--ivory:#fbf6ea;--soft:#e4dac4;color:var(--ivory)}
+
+/* let the living sky through */
+.nk .min-h-screen,.nk section{background:transparent!important}
+.nk [class*="blur-[1"][class*="absolute"],.nk [class*="blur-[80px]"],.nk [class*="to-black"][class*="pointer-events-none"]{display:none!important}
+.nk [class*="backdrop-blur"]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+.nk .min-h-screen>section:first-child:is([class*="py-12"],[class*="py-16"],[class*="py-20"]){padding-top:112px!important}
+
+/* titles */
+.nk :is(h1,h2,h3,h4){font-family:'Cormorant Garamond',serif!important;font-weight:600!important;font-style:normal!important;letter-spacing:0!important}
+.nk h1{background:linear-gradient(100deg,#b9952d,#f3dd96 45%,#d4af37 75%,#b9952d)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;line-height:1.08!important;padding-bottom:.14em;overflow-wrap:break-word}
+.nk h1 *{color:inherit!important;font-style:normal!important}
+.nk h1[data-living]{width:100%;font-size:clamp(3rem,13vw,6rem)!important}
+.nk-live .nk h1[data-living],.nk-live .nk h1[data-living] *{background:none!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+.nk h2{color:#ecd27c!important;font-size:clamp(2rem,8.4vw,3.2rem)!important;line-height:1.06!important}
+.nk h3{color:var(--ivory)!important;font-size:clamp(1.55rem,6.4vw,2rem)!important;line-height:1.12!important}
+.nk h4{color:#ecd27c!important;font-size:1.5rem!important;line-height:1.15!important}
+
+.nk h1[data-living]{margin-bottom:28px!important}
+.nk :is(h3,p,span):has(+h1[data-living]){margin-bottom:34px!important}
+.nk h3:has(+h1){font-size:1.45rem!important;color:#ecd27c!important}
+
+/* words people can read: no tiny spaced capitals, no faint grey */
+.nk .uppercase{text-transform:none!important;letter-spacing:.005em!important}
+.nk :is(.text-xs,.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]){font-size:15.5px!important;line-height:1.45!important}
+.nk .text-sm{font-size:16.5px!important;line-height:1.65!important}
+.nk p{line-height:1.7}
+.nk p:not(.prose *):not([class*="D4AF37"]):not([class*="green"]):not([class*="red-"]):not([class*="font-display"]){color:var(--soft)!important}
+.nk :is([class*=" text-white/3"],[class*=" text-white/4"],[class*=" text-white/5"],[class*=" text-white/6"],[class*=" text-white/7"],[class^="text-white/3"],[class^="text-white/4"],[class^="text-white/5"],[class^="text-white/6"],[class^="text-white/7"],[class*="text-gray-4"],[class*="text-gray-3"]):not(button:disabled){color:var(--soft)!important}
+.nk .font-light{font-weight:400!important}
+
+/* event cards join the dark palette */
+.nk .event-card,.nk .event-card .bg-white{background:#0c0b08!important}
+.nk .event-card{border:1px solid #d4af3752;border-radius:24px!important}
+.nk .event-card :is(p,span){color:var(--soft)!important}
+.nk .event-card span[class*="bg-["]{border:1px solid #d4af37a6;border-radius:99px;background:none!important;font:600 21px/1.1 'Cormorant Garamond',serif!important}
+
+/* buttons */
+.nk :is(a,button):is([class*=" bg-[#D4AF37]"],[class^="bg-[#D4AF37]"],[class*="from-[#D4AF37]"])[class*=" text-black"],.nk button[type=submit]{min-height:58px;padding:8px 30px!important;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #f7e3a0!important;border-radius:99px!important;background:linear-gradient(120deg,#b9952d,#d4af37 35%,#f7e3a0 52%,#d4af37 68%,#b9952d) 0 0/240% 100%!important;color:#0a0a0a!important;font:600 23px/1.1 'Cormorant Garamond',serif!important;box-shadow:0 0 30px #d4af3733;transition:background-position .9s,box-shadow .4s!important;transform:none!important}
+.nk :is(a,button)[class*=" text-black"] *,.nk button[type=submit] *{color:inherit!important}
+.nk :is(a,button)[class*=" border-"][class*="uppercase"]:not([class*=" text-black"]):not([type=submit]),.nk :is(a,button)[class*=" border "][class*="uppercase"]:not([class*=" text-black"]):not([type=submit]){min-height:54px;padding:8px 26px!important;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #d4af37a6!important;border-radius:99px!important;background:#0a0a0ab8!important;color:var(--ivory)!important;font:600 21px/1.1 'Cormorant Garamond',serif!important;transition:background .35s,color .35s,border-color .35s!important}
+.nk :is(a,button)[class*="bg-gradient-to-r"]:not([class*=" text-black"]):not([type=submit]){min-height:54px;border:1px solid #d4af37a6!important;border-radius:99px!important;background:#0a0a0ab8!important;color:var(--ivory)!important;font:600 21px/1.1 'Cormorant Garamond',serif!important;box-shadow:none!important}
+@media (hover:hover){.nk :is(a,button)[class*="uppercase"][class*=" border"]:not([class*=" text-black"]):not([type=submit]):hover{background:var(--gold)!important;color:#0a0a0a!important}.nk :is(a,button)[class*=" text-black"]:hover,.nk button[type=submit]:hover{background-position:100% 0!important;box-shadow:0 0 40px #d4af3766}}
+.nk button:disabled{opacity:.55}
+.nk :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #fff!important;outline-offset:3px}
+
+/* cards */
+.nk :is(div,a,form,article,details)[class*="rounded-"][class*="border"]:not([class*="rounded-full"]):not([class*="border-b"]):not([class*="border-t "]):not([class*="prose"]){border:1px solid #d4af3752!important;background:#0c0b08c9!important;border-radius:24px!important}
+.nk [class*="shadow-2xl"][class*="absolute"][class*="z-["]{background:#12100a!important}
+.nk :is(.w-12.h-12,.w-16.h-16)[class*="bg-"]:not([class*="gradient"]){background:#d4af371f!important;border-radius:50%!important}
+
+/* fields: large enough to tap, and 16px or more so phones do not zoom */
+.nk :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:54px;padding:10px 20px!important;border:1px solid #d4af3780!important;border-radius:27px!important;background-color:#0c0b08e0!important;color:var(--ivory)!important;font:400 17px/1.4 Montserrat,sans-serif!important;letter-spacing:0!important}
+.nk textarea{border-radius:20px!important}
+.nk ::placeholder{color:#cbbf9f!important;opacity:1}
+
+/* the shop: pictures in the same arched doorways as the homepage */
+.nk .product-card>div:first-child{border-radius:999px 999px 16px 16px!important;border:1px solid #d4af3780;aspect-ratio:4/5}
+.nk .product-card>div:first-child>.absolute.top-4{top:auto;bottom:14px;left:50%;translate:-50% 0;white-space:nowrap}
+.nk .product-card h3{font-size:clamp(1.3rem,5.2vw,1.6rem)!important}
+.nk .product-image>div:first-child{border-radius:28px!important;border:1px solid #d4af3780}
+.nk .product-info h1{font-size:clamp(2.1rem,8.6vw,3.3rem)!important;line-height:1.06!important}
+.nk summary{font:600 25px/1.2 'Cormorant Garamond',serif!important;color:#ecd27c!important;border-color:#d4af3766!important;min-height:58px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+.nk summary::-webkit-details-marker{display:none}
+.nk summary::after{content:'+';font:400 28px/1 Montserrat,sans-serif;color:var(--gold)}
+.nk details[open]>summary::after{content:'–'}
+@media (max-width:639px){.nk .shop-grid{grid-template-columns:1fr 1fr!important;gap:36px 16px!important;padding-inline:20px!important}.nk .shop-grid :is(p,.mt-auto button){display:none}}
+@media (prefers-reduced-motion:reduce){.nk *{animation:none!important;transition:none!important}}
+
+/* footer and cart, on every public page */
+footer h2{font-weight:600!important}
+footer h4{font:600 24px/1.1 'Cormorant Garamond',serif!important;text-transform:none!important;letter-spacing:0!important}
+footer li,footer input{font-size:17px!important;font-weight:400!important;color:#e4dac4}
+footer li{padding:5px 0}
+footer :is(.text-lg,.text-\[9px\],.text-\[10px\]){text-transform:none!important;letter-spacing:.01em!important;font-size:15.5px!important;color:#d6cbb2}
+footer .text-lg{font-size:21px!important}
+footer button[type=submit]{color:#d4af37!important;font:600 21px/1 'Cormorant Garamond',serif!important;min-height:44px;padding:0 8px}
+.site-cart{border-color:#d4af3759!important}
+.site-cart :is(h2,h3,h4){font-family:'Cormorant Garamond',serif!important;font-weight:600!important}
+.site-cart .uppercase{text-transform:none!important;letter-spacing:.005em!important}
+.site-cart :is(.text-xs,.text-\[9px\],.text-\[10px\],.text-\[11px\]){font-size:15px!important}
+.site-cart :is([class*=" text-white/7"],[class*=" text-white/3"],[class*=" text-white/4"],[class*=" text-white/5"],[class*=" text-white/6"]){color:#e4dac4!important}
+.site-cart input{font-size:16px!important}
+.site-cart button[class*="bg-"][class*="text-black"]{border-radius:99px!important;font:600 22px/1.1 'Cormorant Garamond',serif!important;min-height:56px}
+.site-menu{width:min(320px,86vw)!important;border-color:#d4af3759!important;overflow-y:auto}
+.site-menu li a{padding:11px 14px!important;font:600 29px/1.1 'Cormorant Garamond',serif!important;text-transform:none!important;letter-spacing:0!important;color:#fbf6ea}
+.site-menu li a[class*="bg-["]{color:#ecd27c!important}
+.site-menu>div:last-child{position:static!important}
+.site-menu>div:last-child p{font-size:15px!important;text-transform:none!important;letter-spacing:0!important;color:#d6cbb2}

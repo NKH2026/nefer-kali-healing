@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { Block, Inst, Stage, U, aim, flowerGeometry, instanced, leafGeometry, lockup, noiseTexture, seeded, smooth, stem } from '../quiz/scene';
+import { Block, Stage, U, flowerGeometry, leafGeometry, lockup, noiseTexture, smooth } from '../quiz/scene';
+import { edgeRoute, plant } from '../living/vine';
 import * as G from '../quiz/shaders';
 
 /*
@@ -17,7 +18,7 @@ export default class HomeScene implements Stage {
   private mask = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
   private heads: { h: Head; block: Block | null; width: number; room: number }[] = [];
   private sunG = new THREE.Group(); private wreath: Block; private sunU: U; private moon: THREE.Mesh;
-  private vine = new THREE.Group(); private vineJunk: { dispose(): void }[] = []; private grow = { value: 0 }; private unit = 1;
+  private vine = new THREE.Group(); private uproot = () => {}; private grow = { value: 0 }; private unit = 1;
   private junk: { dispose(): void }[] = []; private W = 1; private H = 1; private dpr: number;
   private raf = 0; private last = 0; private slow = 0; private start = performance.now() / 1000; private paused = false; private docked: boolean | null = null;
   private aimAt = new THREE.Vector2(); private tilt = new THREE.Vector2(); private watch: ResizeObserver; private rebuild = 0; private budget = 0;
@@ -65,33 +66,13 @@ export default class HomeScene implements Stage {
 
   /** Lay one vine from the opening to the last section, hugging the edges and crossing between sections. */
   private plantVine = () => {
-    this.vineJunk.forEach(j => j.dispose()); this.vineJunk = []; this.vine.clear();
-    const y0 = window.scrollY, V = THREE.Vector3, rnd = seeded(2027), em = Math.min(90, this.W * 0.2);
-    const edge = this.W < 760 ? this.W / 2 - 9 : Math.min(this.W / 2 - 46, 640), pts: THREE.Vector3[] = [];
-    const boxes = this.s.sections.slice(1).map(x => x.el.getBoundingClientRect()), hero = this.s.hero.getBoundingClientRect();
-    pts.push(new V(-this.W * 0.62, -(hero.bottom + y0 - 150), 0), new V(-this.W * 0.2, -(hero.bottom + y0 - 46), 26));
-    boxes.forEach((b, i) => {
-      const side = i % 2 ? -1 : 1, top = b.top + y0 + 104, end = b.bottom + y0 - 88, n = Math.max(2, Math.round((end - top) / 130));
-      for (let k = 0; k <= n; k++) { const w = Math.sin(k * 2.1 + i) * 7; pts.push(new V(side * (edge - 4 + w), -(top + (end - top) * k / n), Math.cos(k * 1.7 + i) * 16)); }
-    });
-    const lastP = pts[pts.length - 1]; pts.push(new V(0, lastP.y - 120, 10));
+    this.uproot();
+    const y0 = window.scrollY, V = THREE.Vector3, hero = this.s.hero.getBoundingClientRect();
+    const bands = this.s.sections.slice(1).map(x => { const b = x.el.getBoundingClientRect(); return [b.top + y0 + 104, b.bottom + y0 - 88] as [number, number]; });
+    const pts = edgeRoute(this.W, [new V(-this.W * 0.62, -(hero.bottom + y0 - 150), 0), new V(-this.W * 0.2, -(hero.bottom + y0 - 46), 26)], bands);
+    pts.push(new V(0, pts[pts.length - 1].y - 120, 10));
     this.unit = this.H * 3;
-    const at = (y: number) => -y / this.unit, len = -lastP.y;
-    const main = stem(pts, Math.ceil(len / 9), () => em * 0.024, 0, 1, 5), n = main.g.attributes.aT.count;
-    for (let i = 0; i < n; i++) (main.g.attributes.aT as THREE.BufferAttribute).setX(i, at(main.g.attributes.aCenter.getY(i)));
-    const leaves: Inst[] = [], flowers: Inst[] = [], L = main.curve.getLength(), K = Math.floor(L / 21);
-    main.curve.arcLengthDivisions = K * 2; main.curve.updateArcLengths();
-    for (let k = 1; k < K; k++) {
-      const p = main.curve.getPointAt(k / K), tan = main.curve.getTangentAt(k / K), side = k % 2 ? 1 : -1;
-      const dir = tan.clone().multiplyScalar(0.7).add(new V(-tan.y, tan.x, 0).multiplyScalar(side * 0.85));
-      leaves.push({ p, q: aim(dir, new V((rnd() - 0.5) * 0.9, 0.3 + (rnd() - 0.5) * 0.6, 1)), size: em * (0.2 + 0.15 * rnd()), t: at(p.y) });
-      if (k % 23 === 11) flowers.push({ p: p.clone().add(new V(p.x > 0 ? -7 : 7, 0, 9)), q: aim(new V(1, rnd() - 0.5, 0), new V(p.x > 0 ? -0.35 : 0.35, 0.25, 1)), size: em * (0.13 + 0.05 * rnd()), t: at(p.y) + 0.02 });
-    }
-    const uniforms = { ...this.shared, uGrow: this.grow, uFade: { value: 1 }, uEm: { value: em * 0.7 } };
-    for (const [g, v, f] of [[main.g, G.STEM_VERT, G.STEM_FRAG], [instanced(this.leaf, leaves, rnd), G.LEAF_VERT, G.LEAF_FRAG], [instanced(this.flower, flowers, rnd), G.FLOWER_VERT, G.FLOWER_FRAG]] as const) {
-      const m = new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms, side: THREE.DoubleSide }), mesh = new THREE.Mesh(g, m);
-      mesh.frustumCulled = false; mesh.layers.enable(1); mesh.renderOrder = 1; this.vine.add(mesh); this.vineJunk.push(g, m);
-    }
+    this.uproot = plant(this, this.vine, pts, Math.min(90, this.W * 0.2), this.unit, this.grow);
   };
 
   private now() { return performance.now() / 1000 - this.start; }
@@ -144,7 +125,7 @@ export default class HomeScene implements Stage {
     cancelAnimationFrame(this.raf); clearTimeout(this.rebuild); this.watch.disconnect();
     window.removeEventListener('resize', this.resize); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('path-quiz-state', this.onQuiz);
     this.heads.forEach(x => { x.block?.dispose(); x.h.el.style.height = ''; }); this.wreath.dispose();
-    [...this.vineJunk, ...this.junk, this.quad, this.leaf, this.flower, this.mask, this.shared.uNoise.value].forEach(j => j.dispose());
+    this.uproot(); [...this.junk, this.quad, this.leaf, this.flower, this.mask, this.shared.uNoise.value].forEach(j => j.dispose());
     const dock = document.getElementById('nav-sun-dock'); if (dock) dock.style.opacity = '1';
     this.r.dispose();
   }

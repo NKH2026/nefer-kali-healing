@@ -139,7 +139,7 @@ export default function HetHerWombTinctureGuide() {
                                 <Wind className="w-4 h-4 text-red-400" />
                                 <span className="text-red-200 text-sm font-medium">Blessed by Ọya • Winds of Change</span>
                             </div>
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-red-300 via-rose-400 to-red-300 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-red-300 via-rose-400 to-red-300 bg-clip-text text-transparent mb-4">
                                 Het Her Womb Tincture
                             </h1>
                             <p className="text-xl text-red-100/70 max-w-2xl mx-auto">

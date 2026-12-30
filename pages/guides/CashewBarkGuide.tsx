@@ -89,7 +89,7 @@ export default function CashewBarkGuide() {
 
                         {/* Title */}
                         <div className="text-center mb-12">
-                            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-amber-200 via-yellow-100 to-orange-200 bg-clip-text text-transparent mb-4">
+                            <h1 data-living className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-amber-200 via-yellow-100 to-orange-200 bg-clip-text text-transparent mb-4">
                                 Cashew Bark Extract
                             </h1>
                             <p className="text-xl text-amber-100/70 max-w-2xl mx-auto">

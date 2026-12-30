@@ -105,7 +105,7 @@ const Navbar: React.FC = () => {
 
       {/* Mobile Menu Drawer */}
       <div
-        className={`fixed top-0 right-0 h-full w-[280px] bg-[#0a0a0a] border-l border-white/10 z-[200] transform transition-transform duration-300 ease-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+        className={`site-menu fixed top-0 right-0 h-full w-[280px] bg-[#0a0a0a] border-l border-white/10 z-[200] transform transition-transform duration-300 ease-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
       >
         {/* Close Button */}

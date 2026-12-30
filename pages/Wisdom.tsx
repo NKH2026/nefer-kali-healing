@@ -121,7 +121,7 @@ const Wisdom: React.FC = () => {
                     </div>
 
                     <h3 className="text-xs uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">The Vault</h3>
-                    <h1 className="text-6xl md:text-8xl font-display mb-8 animate-content italic">Ancestral Wisdom</h1>
+                    <h1 data-living className="text-6xl md:text-8xl font-display mb-8 animate-content italic">Ancestral Wisdom</h1>
                     <p className="max-w-2xl text-lg text-white/50 font-light leading-relaxed animate-content">
                         Decoding the celestial blue-print and terrestrial biology. Weekly transmissions from our founding guardians and guests.
                     </p>
