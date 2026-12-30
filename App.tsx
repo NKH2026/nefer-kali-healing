@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from './components/Navbar';
@@ -67,6 +67,15 @@ const ScrollToTop = () => {
 
 import { supabase } from './lib/supabase';
 import { ThemeProvider } from './lib/ThemeProvider';
+import PathQuiz, { QuizBoundary } from './components/quiz/PathQuiz';
+
+const PathQuizLauncher = () => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // Stay out of the admin area, and clear of the buy buttons on product pages.
+  if (/^\/(admin|order-confirmation|offerings\/.)/.test(pathname)) return null;
+  return <QuizBoundary><PathQuiz onNavigate={navigate} /></QuizBoundary>;
+};
 
 const App: React.FC = () => {
   console.log('--- App component rendering ---');
@@ -91,6 +100,7 @@ const App: React.FC = () => {
       <CartProvider>
         <Router>
           <ScrollToTop />
+          <PathQuizLauncher />
           <div className="relative text-white overflow-x-hidden">
           <Navbar />
           <CartDrawer />
