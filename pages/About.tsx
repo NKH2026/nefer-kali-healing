@@ -1,7 +1,7 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { Sun, ShieldCheck, Award, Star, Heart } from 'lucide-react';
+import { ShieldCheck, Award, Star, Heart } from 'lucide-react';
 
 const About: React.FC = () => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -26,15 +26,10 @@ const About: React.FC = () => {
                 <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-[#1b5e20]/20 to-black pointer-events-none" />
 
                 <div className="max-w-4xl w-full flex flex-col items-center text-center relative z-10">
-                    <div className="relative mb-16 animate-content">
-                        <div className="w-32 h-32 rounded-full border border-[#D4AF37] flex items-center justify-center shadow-[0_0_30px_rgba(212,175,55,0.2)]">
-                            <Sun className="text-[#D4AF37]" size={40} />
-                        </div>
-                        <div className="absolute -inset-4 border border-white/5 rounded-full animate-[spin_20s_linear_infinite]" />
-                    </div>
+                    <div className="nk-emblem" data-emblem="tree" aria-hidden="true" />
 
-                    <h3 className="text-sm uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">Our Mission</h3>
                     <h1 data-living className="text-5xl md:text-7xl font-display mb-8 animate-content">Our Journey</h1>
+                    <p className="nk-line text-sm uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">Our Mission</p>
 
                     <div className="max-w-2xl text-lg md:text-xl text-white/70 font-light leading-relaxed animate-content space-y-6">
                         <p>

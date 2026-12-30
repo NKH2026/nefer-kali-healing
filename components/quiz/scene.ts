@@ -277,7 +277,7 @@ export default class QuizScene implements Stage {
     const rnd = seeded(31), V = THREE.Vector3;
     for (const [geo, v, f, n, size] of [[this.leaf, G.LEAF_VERT, G.LEAF_FRAG, 26, 24], [this.flower, G.FLOWER_VERT, G.FLOWER_FRAG, 7, 11]] as const) {
       const g = instanced(geo, Array.from({ length: n }, () => ({ p: new V(), q: new THREE.Quaternion(), size: size * (0.6 + 0.9 * rnd()), t: 0 })), rnd);
-      const mat = new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, side: THREE.DoubleSide, transparent: true, uniforms: { ...this.shared, uGrow: { value: 1.02 }, uFade: { value: 1 }, uEm: { value: 0 } } });
+      const mat = new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, side: THREE.DoubleSide, transparent: true, uniforms: { ...this.shared, uGrow: { value: 1.02 }, uFade: { value: 1 }, uEm: { value: 1 } } });
       const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 60; m.visible = false; this.scene.add(m); this.junk.push(g, mat);
       this.petals.push({ m, p: Array.from({ length: n }, () => new V()), v: Array.from({ length: n }, () => new V()), spin: Array.from({ length: n }, () => new V(rnd() * 6 - 3, rnd() * 6 - 3, rnd() * 9 - 4.5)) });
     }
@@ -320,7 +320,7 @@ export default class QuizScene implements Stage {
   }
 
   resize = () => {
-    this.W = window.innerWidth; this.H = window.innerHeight;
+    this.W = window.innerWidth; this.H = this.canvas.clientHeight || window.innerHeight;
     this.r.setPixelRatio(this.dpr); this.r.setSize(this.W, this.H, false);
     this.cam.aspect = this.W / this.H; this.cam.fov = 2 * Math.atan(this.H / 2 / D) * 180 / Math.PI; this.cam.position.z = D; this.cam.updateProjectionMatrix();
     this.shared.uRes.value.set(this.W * this.dpr, this.H * this.dpr); this.shared.uRing.value.z = this.dpr;

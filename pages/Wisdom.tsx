@@ -1,7 +1,7 @@
 
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { BookOpen, Search, ArrowRight, Calendar, User } from 'lucide-react';
+import { Search, ArrowRight, Calendar, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { subscribeToNewsletter } from '../lib/kit';
 import { supabase } from '../lib/supabase';
@@ -113,15 +113,10 @@ const Wisdom: React.FC = () => {
                 <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-[#1b5e20]/20 to-black pointer-events-none" />
 
                 <div className="max-w-7xl mx-auto flex flex-col items-center text-center relative z-10">
-                    <div className="relative mb-12 animate-content">
-                        <div className="w-24 h-24 rounded-full border border-[#D4AF37]/30 flex items-center justify-center">
-                            <BookOpen className="text-[#D4AF37]" size={32} />
-                        </div>
-                        <div className="absolute -inset-2 border border-[#D4AF37]/10 rounded-full animate-pulse" />
-                    </div>
+                    <div className="nk-emblem" data-emblem="book" aria-hidden="true" />
 
-                    <h3 className="text-xs uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">The Vault</h3>
                     <h1 data-living className="text-6xl md:text-8xl font-display mb-8 animate-content italic">Ancestral Wisdom</h1>
+                    <p className="nk-line text-xs uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">The Vault</p>
                     <p className="max-w-2xl text-lg text-white/50 font-light leading-relaxed animate-content">
                         Decoding the celestial blue-print and terrestrial biology. Weekly transmissions from our founding guardians and guests.
                     </p>

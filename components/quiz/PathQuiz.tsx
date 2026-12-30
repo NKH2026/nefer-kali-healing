@@ -80,9 +80,10 @@ export class QuizBoundary extends React.Component<{ children: React.ReactNode },
 /** Any button on the site can open the quiz with this. */
 export const openPathQuiz = () => window.dispatchEvent(new Event('path-quiz-open'));
 
-export default function PathQuiz({ onNavigate, home = false }: { onNavigate: (to: string) => void; home?: boolean }) {
+export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }: { onNavigate: (to: string) => void; home?: boolean; path?: string }) {
   const [open, setOpen] = useState(false);
   const [inHero, setInHero] = useState(home);
+  const [tucked, setTucked] = useState(false);
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<string | null>(null);
@@ -107,6 +108,16 @@ export default function PathQuiz({ onNavigate, home = false }: { onNavigate: (to
 
   useEffect(() => { window.addEventListener('path-quiz-open', begin); return () => window.removeEventListener('path-quiz-open', begin); }, [begin]);
   useEffect(() => { window.dispatchEvent(new CustomEvent('path-quiz-state', { detail: open })); }, [open]);
+  // On phones the floating button would sit on the words, so it steps away while reading down
+  // the page and returns on the way back up. The menu always has it too.
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 700px)').matches) return;
+    const shop = window.location.pathname === '/offerings';
+    let last = window.scrollY; setTucked(!shop);
+    const move = () => { const y = window.scrollY; if (Math.abs(y - last) < 12) return; setTucked(y > last || (y < 60 && !shop)); last = y; };
+    window.addEventListener('scroll', move, { passive: true });
+    return () => window.removeEventListener('scroll', move);
+  }, [path0]);
   // The homepage opening has its own button, so the floating one waits until people scroll past it.
   useEffect(() => {
     if (!home) { setInHero(false); return; }
@@ -186,7 +197,7 @@ export default function PathQuiz({ onNavigate, home = false }: { onNavigate: (to
   };
 
   if (!open) return inHero ? null : (
-    <button className="pq-launch pq-launch-small" onClick={begin}><span>Find my path</span></button>
+    <button className={`pq-launch pq-launch-small${tucked ? ' pq-tucked' : ''}`} tabIndex={tucked ? -1 : 0} onClick={begin}><span>Find my path</span></button>
   );
 
   const option = (value: string, label: string, i: number, then?: () => void) => (

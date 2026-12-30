@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CartIcon } from './cart';
+import { openPathQuiz } from './quiz/PathQuiz';
 import { Menu, X } from 'lucide-react';
 
 const navItems = [
@@ -136,6 +137,9 @@ const Navbar: React.FC = () => {
                 </Link>
               </li>
             ))}
+            <li>
+              <button type="button" className="site-menu-path" onClick={() => { setMobileMenuOpen(false); openPathQuiz(); }}>Find my path</button>
+            </li>
           </ul>
         </nav>
 

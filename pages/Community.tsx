@@ -2,7 +2,7 @@
 import React, { useLayoutEffect, useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Users, Calendar, MapPin, ExternalLink, Clock, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, ExternalLink, Clock, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 
@@ -110,15 +110,10 @@ const Community: React.FC = () => {
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-[#D4AF37]/5 rounded-full blur-[120px] pointer-events-none" />
 
                 <div className="max-w-4xl w-full flex flex-col items-center text-center relative z-10">
-                    <div className="relative mb-16 animate-content">
-                        <div className="w-32 h-32 rounded-full border border-[#D4AF37] flex items-center justify-center shadow-[0_0_30px_rgba(212,175,55,0.2)]">
-                            <Users className="text-[#D4AF37]" size={40} />
-                        </div>
-                        <div className="absolute -inset-4 border border-white/5 rounded-full animate-[spin_30s_linear_infinite]" />
-                    </div>
+                    <div className="nk-emblem" data-emblem="circle" aria-hidden="true" />
 
-                    <h3 className="text-sm uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">Gatherings</h3>
                     <h1 data-living className="text-6xl md:text-8xl font-display mb-8 animate-content italic">Unity Circle</h1>
+                    <p className="nk-line text-sm uppercase tracking-[0.5em] text-[#D4AF37] mb-4 animate-content">Gatherings</p>
                     <p className="max-w-2xl text-lg md:text-xl text-white/70 font-light leading-relaxed animate-content mb-12">
                         A collective sanctuary for monthly gatherings, shared rituals, and a support network dedicated to collective evolution and soulful connection.
                     </p>

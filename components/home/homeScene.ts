@@ -25,7 +25,7 @@ export default class HomeScene implements Stage {
   private onMove = (e: PointerEvent) => { this.aimAt.set(e.clientX / this.W - 0.5, e.clientY / this.H - 0.5); };
   private onQuiz = (e: Event) => { this.paused = (e as CustomEvent).detail; };
 
-  constructor(canvas: HTMLCanvasElement, private s: Slots, phase: number, private still: boolean) {
+  constructor(private canvas: HTMLCanvasElement, private s: Slots, phase: number, private still: boolean) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.r.autoClear = false; this.r.setClearColor(0, 0); this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     const V3 = () => ({ value: new THREE.Vector3() });
@@ -51,8 +51,8 @@ export default class HomeScene implements Stage {
   kick() { return 0; }
 
   private resize = () => {
-    const w = this.W; this.W = document.documentElement.clientWidth; const h = window.innerHeight;
-    // Phone browsers change height as their toolbar hides; keep the titles from re-laying out for that.
+    const w = this.W; this.W = document.documentElement.clientWidth; // Measured from the canvas, which is taller than the window while a phone's address bar shows.
+    const h = this.canvas.clientHeight || window.innerHeight;
     this.H = h; this.r.setPixelRatio(this.dpr); this.r.setSize(this.W, h, false);
     this.cam.aspect = this.W / h; this.cam.fov = 2 * Math.atan(h / 2 / D) * 180 / Math.PI; this.cam.position.z = D; this.cam.updateProjectionMatrix();
     this.shared.uRes.value.set(this.W * this.dpr, h * this.dpr); this.shared.uRing.value.z = this.dpr;

@@ -75,7 +75,7 @@ const PathQuizLauncher = () => {
   const navigate = useNavigate();
   // Stay out of the admin area, and clear of the buy buttons on product pages.
   if (/^\/(admin|order-confirmation|offerings\/.)/.test(pathname)) return null;
-  return <QuizBoundary><PathQuiz onNavigate={navigate} home={pathname === '/'} /></QuizBoundary>;
+  return <QuizBoundary><PathQuiz onNavigate={navigate} home={pathname === '/'} path={pathname} /></QuizBoundary>;
 };
 
 const App: React.FC = () => {

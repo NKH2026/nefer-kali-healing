@@ -15,6 +15,13 @@
 
 .nk .min-h-screen>section:first-child:is([class*="py-12"],[class*="py-16"],[class*="py-20"]){padding-top:112px!important}
 
+/* the living emblem stands behind the top of the title, like the sun on the homepage */
+.nk-emblem{width:min(78vw,42svh,330px);aspect-ratio:1;margin:0 auto -34px;border-radius:50%;background:radial-gradient(circle,#d4af3740,#d4af3714 45%,transparent 68%)}
+.nk-live .nk-emblem{background:none}
+.nk :is(section,.min-h-screen):has(>div>.nk-emblem),.nk :is(section,.min-h-screen):has(>div>div>.nk-emblem){padding-top:84px!important}
+.nk section:has(>div>.nk-emblem){min-height:0!important;justify-content:flex-start!important}
+.nk p.nk-line{margin:2px 0 20px!important;font:600 25px/1.2 'Cormorant Garamond',serif!important;color:#ecd27c!important}
+
 /* titles */
 .nk :is(h1,h2,h3,h4){font-family:'Cormorant Garamond',serif!important;font-weight:600!important;font-style:normal!important;letter-spacing:0!important}
 .nk h1{background:linear-gradient(100deg,#b9952d,#f3dd96 45%,#d4af37 75%,#b9952d)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;line-height:1.08!important;padding-bottom:.14em;overflow-wrap:break-word}
@@ -96,3 +103,8 @@ footer button[type=submit]{color:#d4af37!important;font:600 21px/1 'Cormorant Ga
 .site-menu li a[class*="bg-["]{color:#ecd27c!important}
 .site-menu>div:last-child{position:static!important}
 .site-menu>div:last-child p{font-size:15px!important;text-transform:none!important;letter-spacing:0!important;color:#d6cbb2}
+
+/* the name in the bar stays on one line on every phone */
+nav h2{white-space:nowrap}
+@media (max-width:767px){nav h2{font-size:clamp(11.5px,4.05vw,18px)!important;letter-spacing:.1em!important}}
+.site-menu-path{width:100%;margin-top:16px;min-height:60px;border:1px solid #f7e3a0;border-radius:99px;background:linear-gradient(120deg,#b9952d,#d4af37 35%,#f7e3a0 52%,#d4af37 68%,#b9952d);color:#0a0a0a;font:600 25px/1 'Cormorant Garamond',serif;cursor:pointer}

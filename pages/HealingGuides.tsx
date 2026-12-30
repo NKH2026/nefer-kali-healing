@@ -258,10 +258,9 @@ const HealingGuides: React.FC = () => {
         <div className="min-h-screen bg-[#0a0a0a] pt-32 pb-24">
             {/* Hero Section */}
             <div className="text-center mb-12 px-8">
-                <div className="inline-block mb-6">
-                    <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#8B7322] shadow-[0_0_30px_rgba(212,175,55,0.4)]" />
-                </div>
-                <h1 data-living className="text-4xl md:text-6xl font-display mb-4">
+                <div className="nk-emblem" data-emblem="vessel" aria-hidden="true" />
+
+                    <h1 data-living className="text-4xl md:text-6xl font-display mb-4">
                     <span className="text-[#D4AF37]">Sacred</span>{' '}
                     <span className="text-white italic">Healing Library</span>
                 </h1>

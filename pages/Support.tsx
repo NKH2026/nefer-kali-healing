@@ -1,7 +1,7 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { Heart, Globe, Users, ShieldCheck } from 'lucide-react';
+import { Globe, Users, ShieldCheck } from 'lucide-react';
 
 const Support: React.FC = () => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -16,13 +16,6 @@ const Support: React.FC = () => {
                 stagger: 0.2
             });
 
-            gsap.to(".floating-heart", {
-                y: -15,
-                repeat: -1,
-                yoyo: true,
-                duration: 2,
-                ease: "power1.inOut"
-            });
         }, containerRef);
         return () => ctx.revert();
     }, []);
@@ -36,9 +29,8 @@ const Support: React.FC = () => {
             <div className="max-w-7xl mx-auto relative z-10">
                 {/* Hero Section */}
                 <div className="text-center mb-24">
-                    <div className="inline-flex items-center justify-center w-20 h-20 rounded-full border border-[#D4AF37]/30 mb-8 floating-heart shadow-[0_0_20px_rgba(212,175,55,0.1)]">
-                        <Heart className="text-[#D4AF37]" size={32} />
-                    </div>
+                    <div className="nk-emblem" data-emblem="heart" aria-hidden="true" />
+
                     <h1 data-living className="text-6xl md:text-7xl font-display mb-6 support-content">Support Our Mission</h1>
                     <p className="text-white/60 max-w-2xl mx-auto text-sm md:text-base tracking-widest uppercase font-light leading-relaxed support-content">
                         Your generosity fuels the preservation of ancestral wisdom and provides
