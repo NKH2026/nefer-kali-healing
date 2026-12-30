@@ -90,4 +90,3 @@ export function glyph(c: string): THREE.DataTexture {
   return t;
 }
 
-export function disposeGlyphs() { cache.forEach(t => t.dispose()); cache.clear(); }

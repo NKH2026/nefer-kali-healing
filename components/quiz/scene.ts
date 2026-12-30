@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { CELL, disposeGlyphs, glyph, measure } from './glyphs';
+import { CELL, glyph, measure } from './glyphs';
 import * as G from './shaders';
 
 /* The living part of the quiz: glass letters, vines, sun and sky. One world unit is one CSS pixel. */
@@ -8,14 +8,16 @@ const D = 1400;
 const LINE = 0.9;
 // Two-stop backgrounds taken from the homepage sections: night, then olive, oxblood, forest and indigo.
 const TINTS: [number[], number[]][] = [[[0, 0, 0], [0.012, 0.01, 0.004]], [[0.2, 0.15, 0.03], [0.02, 0.13, 0.09]], [[0.2, 0.1, 0.02], [0.2, 0.03, 0.04]], [[0.02, 0.15, 0.1], [0.03, 0.07, 0.18]], [[0.03, 0.12, 0.05], [0.08, 0.07, 0.06]], [[0.06, 0.05, 0.2], [0.12, 0.03, 0.17]], [[0.17, 0.13, 0.03], [0.05, 0.09, 0.04]]];
-type U = Record<string, THREE.IUniform>;
+export type U = Record<string, THREE.IUniform>;
+/** What a block of living letters needs from the scene that hosts it. */
+export interface Stage { quad: THREE.BufferGeometry; leaf: THREE.BufferGeometry; flower: THREE.BufferGeometry; shared: U; kick(m: THREE.Object3D, now: number): number }
 type Rect = { left: number; top: number; width: number; height: number };
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const out3 = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
-const smooth = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
+export const smooth = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const settle = (x: number) => (x <= 0 ? 0 : 1 - Math.exp(-5 * x) * Math.cos(4 * x));
-const seeded = (s: number) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+export const seeded = (s: number) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
 /** Choose the line breaks and sizes that make the words as big as the space allows. */
 export function lockup(text: string, w: number, h: number, cap = 150) {
@@ -48,10 +50,10 @@ function sheet(nu: number, nv: number, f: (u: number, v: number) => [number, num
   return g;
 }
 
-function leafGeometry() {
+export function leafGeometry() {
   return sheet(9, 4, (u, v) => { const w = 0.33 * Math.sin(Math.PI * Math.pow(u, 0.68)) + 0.012 * (1 - u); return [u, v * w, 0.42 * Math.abs(v) * w - 0.3 * u * u + 0.12 * u]; });
 }
-function flowerGeometry() {
+export function flowerGeometry() {
   const parts: THREE.BufferGeometry[] = [];
   const add = (g: THREE.BufferGeometry, a: number, kind: number) => {
     const n = g.attributes.position.count, p = new Float32Array(n * 2);
@@ -64,8 +66,8 @@ function flowerGeometry() {
   return mergeGeometries(parts)!;
 }
 
-type Inst = { p: THREE.Vector3; q: THREE.Quaternion; size: number; t: number };
-function instanced(base: THREE.BufferGeometry, items: Inst[], rnd: () => number) {
+export type Inst = { p: THREE.Vector3; q: THREE.Quaternion; size: number; t: number };
+export function instanced(base: THREE.BufferGeometry, items: Inst[], rnd: () => number) {
   const g = new THREE.InstancedBufferGeometry();
   g.index = base.index; Object.entries(base.attributes).forEach(([k, a]) => g.setAttribute(k, a as THREE.BufferAttribute));
   g.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap(i => i.p.toArray())), 3));
@@ -75,12 +77,12 @@ function instanced(base: THREE.BufferGeometry, items: Inst[], rnd: () => number)
   return g;
 }
 /** Orientation whose x axis runs along `dir` and whose face looks toward `face`. */
-function aim(dir: THREE.Vector3, face: THREE.Vector3) {
+export function aim(dir: THREE.Vector3, face: THREE.Vector3) {
   const x = dir.clone().normalize(), z = face.clone().addScaledVector(x, -face.dot(x)).normalize();
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, new THREE.Vector3().crossVectors(z, x), z));
 }
 
-function stem(points: THREE.Vector3[], seg: number, r: (t: number) => number, t0: number, t1: number, sides = 7) {
+export function stem(points: THREE.Vector3[], seg: number, r: (t: number) => number, t0: number, t1: number, sides = 7) {
   const curve = new THREE.CatmullRomCurve3(points);
   const g = new THREE.TubeGeometry(curve, seg, 1, sides), n = g.attributes.position.count;
   const c = new Float32Array(n * 3), t = new Float32Array(n), rr = new Float32Array(n);
@@ -94,14 +96,14 @@ function stem(points: THREE.Vector3[], seg: number, r: (t: number) => number, t0
 
 type Letter = { mesh: THREE.Group; x: number; y: number; em: number; rot: number; delay: number; u: U; seed: number };
 
-class Block {
+export class Block {
   group = new THREE.Group();
   letters: Letter[] = [];
   grow = { value: 0 }; fade = { value: 1 }; alpha = { value: 1 };
   born = 0; leaving = -1; width = 0; height = 0;
   private junk: { dispose(): void }[] = [];
 
-  constructor(private s: QuizScene, text: string, w: number, h: number, gold: boolean, cap?: number) {
+  constructor(private s: Stage, text: string, w: number, h: number, gold: boolean, cap?: number) {
     const l = lockup(text, w, h, cap);
     this.width = Math.max(...l.lines.map(x => x.width)); this.height = l.height;
     let y = l.height / 2, n = 0;
@@ -175,7 +177,7 @@ class Block {
   }
 
   /** A garland that orbits the sun, passing in front of it and behind it. */
-  static wreath(s: QuizScene, r: number) {
+  static wreath(s: Stage, r: number) {
     const b = Object.create(Block.prototype) as Block;
     Object.assign(b, { s, group: new THREE.Group(), letters: [], grow: { value: 0 }, fade: { value: 1 }, alpha: { value: 1 }, junk: [], leaving: -1 });
     const V = THREE.Vector3, rnd = seeded(4242), pts: THREE.Vector3[] = [];
@@ -206,7 +208,20 @@ class Block {
   dispose() { this.group.removeFromParent(); this.junk.forEach(j => j.dispose()); }
 }
 
-export default class QuizScene {
+/** Smooth random texture that drives liquid, clouds and gold. */
+export function noiseTexture() {
+  const n = 256, L = 64, rnd = seeded(777), lat = Float32Array.from({ length: L * L }, rnd), d = new Uint16Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const fx = x * L / n, fy = y * L / n, ix = fx | 0, iy = fy | 0, sx = smooth(fx - ix), sy = smooth(fy - iy), g = (a: number, b: number) => lat[(b % L) * L + a % L];
+    const v = (g(ix, iy) * (1 - sx) + g(ix + 1, iy) * sx) * (1 - sy) + (g(ix, iy + 1) * (1 - sx) + g(ix + 1, iy + 1) * sx) * sy;
+    d.fill(THREE.DataUtils.toHalfFloat(v), (y * n + x) * 4, (y * n + x) * 4 + 4);
+  }
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return t;
+}
+
+export default class QuizScene implements Stage {
   quad = new THREE.PlaneGeometry(1, 1);
   leaf = leafGeometry();
   flower = flowerGeometry();
@@ -234,7 +249,7 @@ export default class QuizScene {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.r.autoClear = false; this.r.setClearColor(0, 0);
     this.mask = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
-    this.shared = { uTime: { value: 0 }, uRes: { value: new THREE.Vector2() }, uNoise: { value: this.noise() }, uShadow: { value: this.mask.texture }, uMask: { value: 0 }, uRing: { value: new THREE.Vector3(0, 0, 1) }, uRingT: { value: 0 }, uFlood: { value: 0 }, uSun: { value: new THREE.Vector2() }, uTintA: { value: new THREE.Vector3() }, uTintB: { value: new THREE.Vector3() } };
+    this.shared = { uTime: { value: 0 }, uRes: { value: new THREE.Vector2() }, uNoise: { value: noiseTexture() }, uShadow: { value: this.mask.texture }, uMask: { value: 0 }, uRing: { value: new THREE.Vector3(0, 0, 1) }, uRingT: { value: 0 }, uFlood: { value: 0 }, uSun: { value: new THREE.Vector2() }, uTintA: { value: new THREE.Vector3() }, uTintB: { value: new THREE.Vector3() } };
     this.start = performance.now() / 1000;
     const full = (f: string, order: number, transparent: boolean) => {
       const mat = new THREE.ShaderMaterial({ vertexShader: G.SKY_VERT, fragmentShader: f, uniforms: this.shared, transparent, depthTest: false, depthWrite: false });
@@ -257,18 +272,6 @@ export default class QuizScene {
   }
 
   private now() { return performance.now() / 1000 - this.start; }
-
-  private noise() {
-    const n = 256, L = 64, rnd = seeded(777), lat = Float32Array.from({ length: L * L }, rnd), d = new Uint16Array(n * n * 4);
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const fx = x * L / n, fy = y * L / n, ix = fx | 0, iy = fy | 0, sx = smooth(fx - ix), sy = smooth(fy - iy), g = (a: number, b: number) => lat[(b % L) * L + a % L];
-      const v = (g(ix, iy) * (1 - sx) + g(ix + 1, iy) * sx) * (1 - sy) + (g(ix, iy + 1) * (1 - sx) + g(ix + 1, iy + 1) * sx) * sy;
-      d.fill(THREE.DataUtils.toHalfFloat(v), (y * n + x) * 4, (y * n + x) * 4 + 4);
-    }
-    const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.junk?.push(t);
-    return t;
-  }
 
   private makePetals() {
     const rnd = seeded(31), V = THREE.Vector3;
@@ -373,6 +376,6 @@ export default class QuizScene {
     cancelAnimationFrame(this.raf); window.removeEventListener('pointermove', this.onMove);
     [this.name, this.wreath, this.headline, ...this.old].forEach(b => b?.dispose());
     this.junk.forEach(j => j.dispose()); [this.quad, this.leaf, this.flower, this.mask, this.shared.uNoise.value].forEach(x => x.dispose());
-    disposeGlyphs(); this.r.dispose();
+    this.r.dispose();
   }
 }

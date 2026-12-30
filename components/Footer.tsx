@@ -115,7 +115,7 @@ const Footer: React.FC = () => {
             <ul className="text-white/60 space-y-2 text-sm font-light">
               <li><Link to="/about" className="hover:text-[#D4AF37] transition-colors">Our Nonprofit Journey</Link></li>
               <li><Link to="/community" className="hover:text-[#D4AF37] transition-colors">Community Circle</Link></li>
-              <li><Link to="/shop" className="hover:text-[#D4AF37] transition-colors">Natural Wellness Store</Link></li>
+              <li><Link to="/offerings" className="hover:text-[#D4AF37] transition-colors">Natural Wellness Store</Link></li>
               <li><Link to="/wisdom" className="hover:text-[#D4AF37] transition-colors">Spiritual Education Blog</Link></li>
               <li><Link to="/sky-watch" className="hover:text-[#D4AF37] transition-colors">Planetary Sky Watch</Link></li>
             </ul>
@@ -155,7 +155,7 @@ const Footer: React.FC = () => {
           <p className="text-[9px] uppercase tracking-[0.3em] text-white/30">
             © 2024 Nefer Kali Healing & Spiritual Education. All Rights Reserved.
           </p>
-          <div className="flex gap-8">
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
             <Link to="/privacy-policy" className="text-[9px] uppercase tracking-widest text-white/40 hover:text-[#D4AF37] transition-colors">
               Privacy Policy
             </Link>

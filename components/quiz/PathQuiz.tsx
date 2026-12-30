@@ -77,13 +77,17 @@ export class QuizBoundary extends React.Component<{ children: React.ReactNode },
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export default function PathQuiz({ onNavigate }: { onNavigate: (to: string) => void }) {
+/** Any button on the site can open the quiz with this. */
+export const openPathQuiz = () => window.dispatchEvent(new Event('path-quiz-open'));
+
+export default function PathQuiz({ onNavigate, home = false }: { onNavigate: (to: string) => void; home?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [inHero, setInHero] = useState(home);
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<string | null>(null);
   const [mode, setMode] = useState<'loading' | 'live' | 'plain'>('loading');
-  const panel = useRef<HTMLDivElement>(null), opener = useRef<HTMLButtonElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const panel = useRef<HTMLDivElement>(null), opener = useRef<HTMLElement | null>(null), canvas = useRef<HTMLCanvasElement>(null);
   const title = useRef<HTMLHeadingElement>(null), sun = useRef<HTMLDivElement>(null), name = useRef<HTMLDivElement>(null);
   const scene = useRef<QuizScene | null>(null), timer = useRef(0);
 
@@ -96,6 +100,23 @@ export default function PathQuiz({ onNavigate }: { onNavigate: (to: string) => v
     setTimeout(() => opener.current?.focus(), 0);
   }, []);
   const restart = () => { setStep(-1); setAnswers({}); };
+  const begin = useCallback(() => {
+    opener.current = document.activeElement as HTMLElement | null;
+    stopRecording(); setStep(-1); setAnswers({}); setOpen(true);
+  }, []);
+
+  useEffect(() => { window.addEventListener('path-quiz-open', begin); return () => window.removeEventListener('path-quiz-open', begin); }, [begin]);
+  useEffect(() => { window.dispatchEvent(new CustomEvent('path-quiz-state', { detail: open })); }, [open]);
+  // The homepage opening has its own button, so the floating one waits until people scroll past it.
+  useEffect(() => {
+    if (!home) { setInHero(false); return; }
+    const check = () => {
+      const form = document.querySelector('.nh-letter')?.getBoundingClientRect(); // and steps aside for the newsletter form
+      setInHero(window.scrollY < window.innerHeight * 0.8 || (!!form && form.top < window.innerHeight * 0.9));
+    };
+    check(); window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, [home]);
 
   // The 3D scene loads only when someone opens the quiz.
   useEffect(() => {
@@ -164,8 +185,8 @@ export default function PathQuiz({ onNavigate }: { onNavigate: (to: string) => v
     }, reduced() ? 0 : 900);
   };
 
-  if (!open) return (
-    <button ref={opener} className="pq-launch" onClick={() => { stopRecording(); restart(); setOpen(true); }}>Find my path</button>
+  if (!open) return inHero ? null : (
+    <button className={`pq-launch${home ? ' pq-launch-small' : ''}`} onClick={begin}><span>Find my path</span></button>
   );
 
   const option = (value: string, label: string, i: number, then?: () => void) => (

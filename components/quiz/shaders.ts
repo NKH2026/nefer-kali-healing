@@ -19,7 +19,7 @@ uniform float uCell; varying vec2 vUv; varying vec3 vView; varying float vEm; va
 void main(){ vUv=uv; vec4 v=modelViewMatrix*vec4(position,1.); vView=v.xyz; vEm=length(modelViewMatrix[0].xyz)/uCell;
   vLocal=uAt+(uv-.5)*uCell; gl_Position=projectionMatrix*v; }`;
 
-const LETTER_HEAD = COMMON + /* glsl */ `
+export const LETTER_HEAD = COMMON + /* glsl */ `
 uniform sampler2D uMap; uniform float uCell,uAlpha,uSeed; varying vec2 vUv; varying vec3 vView; varying float vEm; varying vec2 vLocal;
 uniform mat4 projectionMatrix;
 void depthAt(float z){ vec4 c=projectionMatrix*vec4(vView.xy,vView.z+z,1.); gl_FragDepth=c.z/c.w*.5+.5; }
@@ -138,6 +138,22 @@ void main(){ vec2 p=(vUv-.5)*2.; float r=length(p),an=atan(p.y,p.x); float R=.4,
     vec3 c=mix(vec3(.55,.43,.13),GOLD,smoothstep(.3,.55,f)); c=mix(c,PALE,smoothstep(.55,.78,f)*.55); c*=.5+.72*clamp(dot(N,normalize(vec3(-.4,.6,.7))),0.,1.); c+=PALE*pow(1.-hz,4.)*.35;
     float e=smoothstep(R,R-px*2.,r)*b; o=mix(o,vec4(c,1.),e); z=hz*R*.5*uCell; }
   float al=o.a+(1.-o.a)*glow; if(al*uAlpha<.01) discard; gl_FragColor=vec4(mix(GOLD*.8,o.rgb,o.a/max(al,.001)),al*uAlpha); depthAt(z*vEm); }`;
+
+/* The moon as it stands tonight: uPhase runs 0 new, .5 full, 1 new again. */
+export const MOON_FRAG = LETTER_HEAD.replace('uniform sampler2D uMap;', '') + /* glsl */ `
+uniform float uPhase;
+void main(){ vec2 p=(vUv-.5)*2.; float r=length(p),R=.66,px=2./(vEm*uCell); vec4 o=vec4(0.);
+  float an=atan(p.y,p.x)-uTime*.02; float w=max(px*.8,.0018); float tk=abs(fract(an/6.2832*28.)-.5);
+  float k=smoothstep(w*1.6,w*.4,abs(r-.9))+smoothstep(w*1.5,w*.4,(.5-tk)*6.2832/28.*r)*step(.9,r)*step(r,.95); o=vec4(mix(GOLD,PALE,.3),min(k,1.)*.6);
+  float ph=uPhase*6.2832; vec3 L=normalize(vec3(sin(ph),.12,-cos(ph)));
+  float glow=exp(-max(r-R,0.)*7.)*.28*(.5-.5*cos(ph))*smoothstep(1.,.75,r);
+  if(r<R){ vec2 s=p/R; float z=sqrt(1.-dot(s,s)); vec3 N=vec3(s,z); vec2 q=s/(1.+z*.7);
+    float seas=smoothstep(.42,.62,fbm(q*2.1+3.7)); float fine=fbm(q*9.+1.3); float cr=0.;
+    for(float i=1.;i<4.;i++){ vec2 g=q*(3.+i*3.2)+i*5.1,id=floor(g),f=fract(g)-.5; float h=h21(id+i); vec2 c=(vec2(h21(id+2.),h21(id+7.))-.5)*.4; float d=length(f-c),rr=.1+.2*h; vec2 dirc=(f-c)/max(d,.001); cr+=step(.45,h)*dot(dirc,L.xy)*smoothstep(rr,rr*.7,d)*smoothstep(rr*.2,rr*.8,d)*.5; }
+    float lit=smoothstep(-.06,.3,dot(N,L)-cr*.25+(fine-.5)*.12);
+    vec3 c=mix(vec3(.93,.88,.76),vec3(.6,.55,.45),seas*.75)*(.8+.4*fine)*(1.+cr*.5); c=c*lit+vec3(.05,.045,.05)*(.6+fine*.6);
+    o=mix(o,vec4(c,1.),smoothstep(R,R-px*2.,r)); }
+  float al=o.a+(1.-o.a)*glow; if(al<.01) discard; gl_FragColor=vec4(mix(IVORY*.8,o.rgb,o.a/max(al,.001)),al); depthAt(-.1*vEm); }`;
 
 export const SKY_VERT = /* glsl */ `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,.9999,1.); }`;
 export const SKY_FRAG = COMMON + /* glsl */ `

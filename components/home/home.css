@@ -1,0 +1,70 @@
+.nh{--gold:#d4af37;--ivory:#fbf6ea;position:relative;background:#0a0a0a;color:var(--ivory);overflow:clip;font-family:Montserrat,sans-serif}
+.nh-canvas{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.nh-live .nh-canvas{opacity:1}
+/* keeps the menu readable while the page passes under it */
+.nh-veil{position:fixed;inset:0 0 auto;height:104px;z-index:20;pointer-events:none;background:linear-gradient(#0a0a0af2 35%,#0a0a0a00)}
+.nh section{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:112px 30px 104px;max-width:1080px;margin:0 auto}
+.nh h1,.nh h2{width:100%;margin:0;font:600 clamp(3rem,13.5vw,6.5rem)/.92 'Cormorant Garamond',serif;letter-spacing:0;transition:color .8s}
+.nh h2{color:#e3c766}
+.nh-live h1,.nh-live h2{color:transparent}
+.nh section>p{max-width:34em;margin:26px 0 0;font-size:18px;line-height:1.75;color:#f3ecdc}
+.nh section>.nh-btn,.nh-acts{margin-top:38px}
+
+.nh .nh-hero{min-height:100svh;padding:76px 20px 34px;justify-content:flex-end}
+.nh-sun{width:min(96vw,52svh,600px);aspect-ratio:1;margin:0 auto -14svh;border-radius:50%;background:radial-gradient(circle at 42% 38%,#e9c95c 0,#d4af37 14%,#8b7322 38%,transparent 40%);transition:opacity 1s}
+.nh-live .nh-sun{opacity:0}
+.nh-hero h1{max-width:900px}
+.nh .nh-under{margin:10px 0 0;font:500 clamp(1.75rem,7.6vw,2.7rem)/1.1 'Cormorant Garamond',serif;color:var(--ivory)}
+.nh .nh-say{margin-top:12px;font-size:16.5px;line-height:1.6;max-width:23em}
+.nh-hero .nh-acts{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+
+.nh-btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:8px 34px;border:1px solid #d4af37a6;border-radius:99px;background:#0a0a0ab8;color:var(--ivory);font:600 24px/1.1 'Cormorant Garamond',serif;cursor:pointer;transition:color .35s,border-color .4s,box-shadow .4s}
+.nh-btn::after,.nh-seek a::after{content:'';position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,50%);width:30px;height:30px;margin:-15px;border-radius:47% 53% 51% 49%;background:radial-gradient(#fbeab5,#d4af37 55%,#a98a2b);scale:0;transition:scale .65s cubic-bezier(.3,.6,.2,1)}
+.nh-gold{background:linear-gradient(120deg,#b9952d,#d4af37 35%,#f7e3a0 52%,#d4af37 68%,#b9952d);background-size:240% 100%;color:#0a0a0a;border-color:#f7e3a0;box-shadow:0 0 34px #d4af3740;animation:nh-sheen 7s ease-in-out infinite}
+.nh-gold::after{content:none}
+@keyframes nh-sheen{50%{background-position:100% 0}}
+.nh-btn:active{color:#0a0a0a}.nh-btn:active::after{scale:24}
+@media (hover:hover){.nh-btn:hover{color:#0a0a0a;border-color:#f7e3a0;box-shadow:0 0 34px #d4af3755}.nh-btn:hover::after{scale:24}.nh-seek a:hover{color:#0a0a0a}.nh-seek a:hover::after{scale:60}.nh-seek a:hover span{color:#2b2208}.nh-goods a:hover img{scale:1.05}.nh-goods a:hover b{color:#f1d77d}}
+.nh a:focus-visible,.nh button:focus-visible,.nh input:focus-visible{outline:2px solid #fff;outline-offset:4px}
+
+.nh-seek{list-style:none;padding:0;margin:34px 0 0;width:100%;max-width:680px;border-top:1px solid #d4af3766}
+.nh-seek a{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:3px;padding:17px 14px 18px;border-bottom:1px solid #d4af3766;text-align:left;transition:color .35s}
+.nh-seek b{font:600 clamp(1.8rem,8vw,2.5rem)/1.05 'Cormorant Garamond',serif}
+.nh-seek span{font-size:16px;color:#d9cfb8;transition:color .35s}
+.nh-seek a:active{color:#0a0a0a}.nh-seek a:active::after{scale:60}.nh-seek a:active span{color:#2b2208}
+.nh-posts b{font-size:clamp(1.5rem,6.4vw,2rem);line-height:1.12}
+.nh-posts a{flex-direction:column-reverse}.nh-posts span{color:#dcbf5d;font-size:15px}
+
+.nh-goods{display:grid;grid-template-columns:1fr 1fr;gap:30px 16px;margin-top:38px;width:100%;max-width:860px;min-height:300px}
+.nh-goods a{display:flex;flex-direction:column;text-align:left;min-width:0}
+/* arched like a doorway */
+.nh-goods img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 14px 14px;border:1px solid #d4af3780;background:#15130d;transition:scale .8s cubic-bezier(.2,.8,.2,1)}
+.nh-goods b{margin-top:14px;font:600 23px/1.12 'Cormorant Garamond',serif;transition:color .3s;overflow-wrap:break-word}
+.nh-goods span{margin-top:5px;font-size:16px;color:#dcbf5d}
+
+.nh-moon{width:min(72vw,360px);aspect-ratio:1;margin:18px 0 0}
+.nh .nh-phase{margin-top:6px;font:600 34px/1.1 'Cormorant Garamond',serif}
+.nh .nh-phase+p{margin-top:10px}
+
+.nh-letter{width:100%;max-width:620px;margin-top:92px;padding:38px 24px 30px;border:1px solid #d4af3780;border-radius:26px;background:#0a0a0ac7;display:flex;flex-direction:column;align-items:stretch;gap:18px;text-align:center}
+.nh-letter h3{margin:0;font:600 36px/1.05 'Cormorant Garamond',serif}
+.nh-letter>p{margin:-8px 0 6px;font-size:16px;color:#d9cfb8}
+.nh-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nh-field{display:flex;flex-direction:column;gap:7px;text-align:left;font-size:15px;color:#e9dfc8}
+.nh-field input{width:100%;min-height:54px;padding:0 18px;border:1px solid #d4af3766;border-radius:99px;background:#ffffff0d;color:#fff;font:400 17px Montserrat,sans-serif}
+.nh-check{display:flex;gap:12px;align-items:center;text-align:left;font-size:15px;line-height:1.4;min-height:44px}
+.nh-check input{width:22px;height:22px;flex:none;accent-color:#d4af37}
+.nh-letter .nh-btn{width:100%}
+.nh-letter .nh-status{margin:0;min-height:1.4em}.nh .nh-success{color:#a9d59a}.nh .nh-error{color:#f2a99b}
+
+@media (max-width:759px){.nh-hero .nh-acts{flex-wrap:nowrap}.nh-hero .nh-btn{flex:1 1 0;padding:8px 10px;font-size:22px;white-space:nowrap}}
+@media (min-width:760px){
+  .nh section{padding:150px 60px 140px}
+  .nh .nh-hero{padding:96px 40px 60px}
+  .nh-sun{margin-bottom:-13svh}
+  .nh section>p{font-size:20px}
+  .nh-goods{grid-template-columns:repeat(3,1fr);gap:44px 30px}
+  .nh-seek a{flex-direction:row;align-items:baseline;justify-content:space-between;gap:24px;padding:20px 22px}
+  .nh-posts a{flex-direction:row-reverse;justify-content:flex-end}.nh-posts span{min-width:140px;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.nh *{animation:none!important;transition:none!important}}
