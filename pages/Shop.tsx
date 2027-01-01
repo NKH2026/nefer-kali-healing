@@ -83,7 +83,8 @@ const Shop: React.FC = () => {
                         rating: 5, // Default rating until we have reviews system
                         reviews: reviewCounts[p.id] || 0,
                         inventory: p.inventory_quantity ?? 999,
-                        soldOut: p.is_sold_out === true || p.inventory_quantity === 0
+                        soldOut: p.is_sold_out === true || p.inventory_quantity === 0,
+                        hasSizes: p.has_variants === true
                     }));
                     setProducts(mappedProducts);
                 } else {
@@ -158,6 +159,7 @@ const Shop: React.FC = () => {
     };
 
     const handleQuickAdd = (e: React.MouseEvent, product: any) => {
+        if (product.hasSizes) return; // let the card open the product page, where a size is chosen
         e.preventDefault(); // Prevent navigation to product page
         e.stopPropagation();
 
@@ -190,6 +192,10 @@ const Shop: React.FC = () => {
                                 <br /><br />
                                 <Link to="/healing-guides" className="text-[#D4AF37] hover:underline hover:text-white transition-colors">
                                     Explore our Healing Guides →
+                                </Link>
+                                <br />
+                                <Link to="/compare" className="text-[#D4AF37] hover:underline hover:text-white transition-colors">
+                                    Compare offerings side by side →
                                 </Link>
                             </p>
                         </div>
@@ -293,8 +299,7 @@ const Shop: React.FC = () => {
                                             onClick={(e) => handleQuickAdd(e, product)}
                                             className="px-8 py-3 bg-[#D4AF37] text-black font-bold text-[10px] uppercase tracking-[0.2em] rounded-full transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 flex items-center gap-2"
                                         >
-                                            <Plus size={14} />
-                                            Quick Add
+                                            {product.hasSizes ? 'Choose a size' : <><Plus size={14} /> Quick Add</>}
                                         </button>
                                     </div>
                                 )}

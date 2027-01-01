@@ -38,6 +38,10 @@ interface Product {
     subscription_frequency_options: string[];
     is_sold_out?: boolean;
     is_digital?: boolean;
+    is_preorder?: boolean;
+    track_inventory?: boolean;
+    allow_backorders?: boolean;
+    inventory_quantity?: number | null;
 }
 
 const ProductDetail = () => {
@@ -270,6 +274,11 @@ const ProductDetail = () => {
         return `$${basePrice.toFixed(2)}`;
     };
 
+    // The same rule checkout uses, so nobody can fill a cart with something it will refuse.
+    const soldOut = !!product && (!!product.is_sold_out || (!product.allow_backorders && !product.is_preorder && (
+        selectedVariant ? !(selectedVariant.inventory_quantity > 0)
+            : !product.is_digital && !!product.track_inventory && product.inventory_quantity === 0)));
+
     if (loading) {
         return (
             <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center pt-32">
@@ -298,7 +307,7 @@ const ProductDetail = () => {
                 product={{
                     price: selectedVariant?.price || product.price,
                     currency: 'USD',
-                    availability: product.is_sold_out ? 'outofstock' : 'instock'
+                    availability: soldOut ? 'outofstock' : 'instock'
                 }}
                 schema={[
                     getProductSchema({
@@ -307,7 +316,7 @@ const ProductDetail = () => {
                         description: product.short_description || product.description || '',
                         price: selectedVariant?.price || product.price || 0,
                         image: product.featured_image_url,
-                        inStock: !product.is_sold_out,
+                        inStock: !soldOut,
                         rating: 5,
                         reviewCount: reviewCount
                     }),
@@ -585,7 +594,7 @@ const ProductDetail = () => {
                             </div>
 
                             {/* Add to Cart Button */}
-                            {product?.is_sold_out || (selectedVariant && selectedVariant.inventory_quantity === 0) ? (
+                            {soldOut ? (
                                 <div className="w-full py-4 bg-gray-700 text-white font-bold text-sm uppercase tracking-[0.2em] rounded-full text-center font-urbanist">
                                     Sold Out
                                 </div>

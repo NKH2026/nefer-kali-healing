@@ -42,6 +42,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://neferkalihealing.org/compare</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://neferkalihealing.org/healing-guides</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

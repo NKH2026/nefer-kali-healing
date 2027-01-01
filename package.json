@@ -10,6 +10,7 @@
     "check:functions": "node scripts/check-edge-functions.mjs",
     "deploy:agent": "node scripts/check-edge-functions.mjs && supabase functions deploy admin-agent",
     "sync:theme": "node scripts/sync-theme-tokens.mjs",
+    "test:checkout": "node --experimental-strip-types --test scripts/test-checkout.mjs",
     "build:migrations": "node scripts/build-all-migrations.mjs"
   },
   "dependencies": {

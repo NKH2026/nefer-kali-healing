@@ -16,8 +16,9 @@ export type Blog = { slug: string; title: string; image: string; excerpt: string
 /** Who a blog is suggested to. `everyone` also shows it to people the safety question holds products back from. */
 export type BlogPick = { intents: string[]; everyone: boolean };
 export type Item = {
-  slug: string; name: string; image: string; price: number; from: boolean; inStock: boolean; digital: boolean;
-  ingredients: string; warnings: string; category: string; order: number;
+  slug: string; name: string; title: string; image: string; price: number; from: boolean; inStock: boolean; digital: boolean;
+  ingredients: string; warnings: string; use: string; category: string; order: number;
+  sizes: { name: string; price: number; inStock: boolean }[];
 };
 export type Answers = Record<string, string>;
 
@@ -72,10 +73,10 @@ export const locked = (slug: string) => /chaparral|creosote/i.test(slug);
 
 const text = (html: string | null | undefined) => {
   const s = new DOMParser().parseFromString((html || '').replace(/<\/(p|li|h\d)>|<br\s*\/?>/gi, ' $&'), 'text/html').body.textContent!.replace(/\s+/g, ' ').trim();
-  return /^Enter (ingredients|warnings)/i.test(s) ? '' : s;
+  return /^Enter (ingredients|warnings|usage)/i.test(s) ? '' : s;
 };
 export const labelOf = (i: Item) => `${i.ingredients}|${i.warnings}`;
-export const guessFormat = (i: Item): Format => i.digital ? 'journal' : /sea moss/i.test(i.category + i.name) ? 'seamoss' : /tea/i.test(i.name) ? 'tea' : 'extract';
+export const guessFormat = (i: Item): Format => i.digital ? 'journal' : /sea moss/i.test(i.category + i.name) ? 'seamoss' : /\btea\b/i.test(i.title) ? 'tea' : 'extract';
 
 /** Saved wording is laid over the defaults, so a missing or odd value can never break the quiz. */
 export function merge(saved: any): QuizConfig {
@@ -103,8 +104,8 @@ export async function loadConfig(): Promise<QuizConfig> {
 /** Every public product is fetched at once, so the request says nothing about anyone's answers. */
 export async function loadItems(): Promise<Item[]> {
   const [p, v] = await Promise.all([
-    supabase.from('products').select('id,slug,title,category,price,featured_image_url,ingredients,warnings,is_digital,is_sold_out,has_variants,track_inventory,allow_backorders,inventory_quantity,sort_order').eq('status', 'active').eq('published', true),
-    supabase.from('product_variants').select('product_id,price,inventory_quantity'),
+    supabase.from('products').select('id,slug,title,category,price,featured_image_url,ingredients,warnings,usage_instructions,is_digital,is_sold_out,has_variants,track_inventory,allow_backorders,inventory_quantity,sort_order').eq('status', 'active').eq('published', true),
+    supabase.from('product_variants').select('product_id,option1,option2,price,inventory_quantity').order('sort_order'),
   ]);
   if (p.error || v.error) throw p.error || v.error;
   return (p.data as any[]).map(x => {
@@ -112,10 +113,11 @@ export async function loadItems(): Promise<Item[]> {
     const left = sizes.filter(s => s.inventory_quantity > 0);
     const prices = (left.length ? left : sizes).map(s => Number(s.price));
     return {
-      slug: x.slug, name: x.title.split(/\s[|–-]\s|\s-(?=\S)/)[0].trim(), image: x.featured_image_url || '', category: x.category || '',
+      slug: x.slug, title: x.title, name: x.title.split(/\s[|–-]\s|\s-(?=\S)/)[0].trim(), image: x.featured_image_url || '', category: x.category || '',
       price: prices.length ? Math.min(...prices) : Number(x.price), from: new Set(prices).size > 1, digital: !!x.is_digital,
       inStock: !x.is_sold_out && (sizes.length ? left.length > 0 : !x.track_inventory || x.allow_backorders || x.inventory_quantity > 0),
-      ingredients: text(x.ingredients), warnings: text(x.warnings), order: x.sort_order ?? 999,
+      ingredients: text(x.ingredients), warnings: text(x.warnings), use: text(x.usage_instructions), order: x.sort_order ?? 999,
+      sizes: sizes.map(s => ({ name: [s.option1, s.option2].filter(Boolean).join(', '), price: Number(s.price) || Number(x.price), inStock: s.inventory_quantity > 0 })),
     };
   }).sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 }

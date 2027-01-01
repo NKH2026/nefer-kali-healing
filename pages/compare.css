@@ -1,0 +1,25 @@
+.cmp{max-width:1080px;margin:0 auto;padding-inline:20px}
+.cmp header{text-align:center;margin-bottom:36px}
+.cmp>p a{color:#ecd27c;text-decoration:underline}
+.cmp-kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:28px}
+.cmp-kinds button{min-height:50px;padding:6px 24px;border:1px solid #d4af37a6;border-radius:99px;background:#0a0a0ab8;color:#fbf6ea;font:600 21px/1.1 'Cormorant Garamond',serif;cursor:pointer}
+.cmp-kinds button[aria-pressed=true]{background:#d4af37;color:#0a0a0a}
+.cmp-pick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px}
+.cmp-pick legend{width:100%;margin-bottom:12px;color:#e4dac4}
+.cmp-pick label{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 18px;border:1px solid #d4af3752;border-radius:24px;background:#0c0b08c9;color:#fbf6ea;font-size:16px;line-height:1.3;cursor:pointer}
+.cmp-pick .cmp-on{border-color:#d4af37;background:#2a220c}
+.cmp-pick label:has(:disabled){opacity:.55;cursor:default}
+.cmp-pick input{width:20px;height:20px;flex:none;accent-color:#d4af37}
+.cmp-scroll{overflow-x:auto;border:1px solid #d4af3752;border-radius:24px;background:#0c0b08e0}
+.cmp table{width:100%;min-width:calc(var(--n)*158px);table-layout:fixed;border-collapse:collapse;color:#e4dac4;font-size:16px;line-height:1.55}
+.cmp thead th{padding:20px 14px 14px;vertical-align:top;text-align:center;font-weight:400}
+.cmp thead img{width:min(100%,150px);aspect-ratio:4/5;margin:0 auto 12px;object-fit:cover;border:1px solid #d4af3780;border-radius:999px 999px 14px 14px}
+.cmp thead span{display:block;color:#fbf6ea;font:600 21px/1.15 'Cormorant Garamond',serif;overflow-wrap:break-word}
+.cmp tbody th{padding:16px 14px 0;border-top:1px solid #d4af3740;text-align:left;color:#ecd27c;font:600 22px/1.2 'Cormorant Garamond',serif}
+.cmp tbody th span{position:sticky;left:14px}
+.cmp td{padding:6px 14px 18px;vertical-align:top;overflow-wrap:break-word}
+.cmp-none{color:#cbbf9f;font-style:italic}
+.cmp-warn{background:#2a150c80}
+.cmp-go a{display:flex;align-items:center;min-height:44px;color:#ecd27c;text-decoration:underline}
+.cmp tbody:last-child td{padding-top:14px;border-top:1px solid #d4af3740}
+.cmp-note{margin-top:24px;font-size:16px}
