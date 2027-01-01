@@ -140,10 +140,12 @@ async function sendConfirmationEmail(order: any, orderItems: any[]) {
 </html>`;
 
   try {
-    const response = await fetch('https://api.emailjs.com/api/v1.6/email', {
+    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Origin': 'https://neferkalihealing.org',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) NKHBackend/1.0'
       },
       body: JSON.stringify({
         service_id: emailjsServiceId,
@@ -609,9 +611,13 @@ async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
 </body>
 </html>`;
 
-      const digitalResponse = await fetch('https://api.emailjs.com/api/v1.6/email', {
+      const digitalResponse = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Origin': 'https://neferkalihealing.org',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) NKHBackend/1.0'
+        },
         body: JSON.stringify({
           service_id: emailjsServiceId,
           template_id: emailjsTemplateId,

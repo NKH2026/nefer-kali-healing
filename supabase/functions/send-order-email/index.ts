@@ -233,6 +233,17 @@ function getCancellationEmail(order: any) {
 </html>`;
 }
 
+// Only a signed-in administrator with two-step sign-in may use this. The public site key is a
+// valid token too, so the check has to look at who is asking, not just that a token was sent.
+async function callerIsAdmin(req: Request): Promise<boolean> {
+  const caller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await caller.rpc('is_admin');
+  return !error && data === true;
+}
+
 serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -240,6 +251,13 @@ serve(async (req) => {
   }
 
   try {
+    if (!(await callerIsAdmin(req))) {
+      return new Response(
+        JSON.stringify({ error: 'Please sign in again as an administrator.' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { orderId, emailType, trackingNumber, trackingUrl, refundAmount, isFullRefund, reason } = await req.json();
 
     if (!orderId || !emailType) {
@@ -300,10 +318,12 @@ serve(async (req) => {
     }
 
     // Send email via EmailJS
-    const response = await fetch('https://api.emailjs.com/api/v1.6/email', {
+    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Origin': 'https://neferkalihealing.org',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) NKHBackend/1.0'
       },
       body: JSON.stringify({
         service_id: emailjsServiceId,

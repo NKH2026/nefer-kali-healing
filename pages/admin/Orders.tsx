@@ -100,13 +100,13 @@ const Orders: React.FC = () => {
     const sendOrderEmail = async (orderId: string, emailType: 'shipping' | 'refund' | 'cancellation', extraData?: Record<string, any>) => {
         try {
             const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-            const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+            const { data: { session } } = await supabase.auth.getSession();
 
             await fetch(`${supabaseUrl}/functions/v1/send-order-email`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${supabaseAnonKey}`,
+                    'Authorization': `Bearer ${session?.access_token ?? ''}`,
                 },
                 body: JSON.stringify({
                     orderId,
@@ -259,13 +259,13 @@ const Orders: React.FC = () => {
 
         try {
             const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-            const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+            const { data: { session } } = await supabase.auth.getSession();
 
             const response = await fetch(`${supabaseUrl}/functions/v1/refund-order`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${supabaseAnonKey}`,
+                    'Authorization': `Bearer ${session?.access_token ?? ''}`,
                 },
                 body: JSON.stringify({
                     orderId: selectedOrder.id,

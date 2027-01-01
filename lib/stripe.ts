@@ -66,7 +66,7 @@ export async function createCheckoutSession(request: CheckoutRequest): Promise<{
 
         if (!response.ok) {
             const error = await response.json();
-            return { error: error.message || 'Failed to create checkout session' };
+            return { error: error.error || error.message || 'Failed to create checkout session' };
         }
 
         return await response.json();

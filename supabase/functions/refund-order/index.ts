@@ -18,6 +18,17 @@ const corsHeaders = {
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Only a signed-in administrator with two-step sign-in may use this. The public site key is a
+// valid token too, so the check has to look at who is asking, not just that a token was sent.
+async function callerIsAdmin(req: Request): Promise<boolean> {
+    const caller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+        global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+        auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await caller.rpc('is_admin');
+    return !error && data === true;
+}
+
 serve(async (req) => {
     // Handle CORS preflight
     if (req.method === 'OPTIONS') {
@@ -25,6 +36,13 @@ serve(async (req) => {
     }
 
     try {
+        if (!(await callerIsAdmin(req))) {
+            return new Response(
+                JSON.stringify({ error: 'Please sign in again as an administrator.' }),
+                { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            );
+        }
+
         const { orderId, amount, reason } = await req.json();
 
         if (!orderId) {

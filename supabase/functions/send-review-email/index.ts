@@ -162,10 +162,12 @@ serve(async (req) => {
         const emailHTML = getReviewRequestEmail(order, orderItems);
 
         // Send via EmailJS
-        const response = await fetch('https://api.emailjs.com/api/v1.6/email', {
+        const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Origin': 'https://neferkalihealing.org',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) NKHBackend/1.0'
           },
           body: JSON.stringify({
             service_id: emailjsServiceId,

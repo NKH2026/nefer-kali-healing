@@ -5,6 +5,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import Stripe from 'https://esm.sh/stripe@14.10.0?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { priceItems, type CheckoutItem } from './price.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
     apiVersion: '2023-10-16',
@@ -20,19 +21,6 @@ const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-interface CheckoutItem {
-    productId: string;
-    variantId?: string;
-    title: string;
-    variantTitle?: string;
-    price: number;
-    quantity: number;
-    image: string;
-    isSubscription: boolean;
-    subscriptionFrequency?: string;
-    category?: string;
-}
 
 // Convert frequency to Stripe interval
 function getStripeInterval(frequency: string): { interval: 'day' | 'week' | 'month' | 'year'; interval_count: number } {
@@ -51,9 +39,9 @@ serve(async (req) => {
     }
 
     try {
-        const { items, customerEmail, successUrl, cancelUrl, couponCode } = await req.json();
+        const { items: requested, customerEmail, successUrl, cancelUrl, couponCode } = await req.json();
 
-        if (!items || items.length === 0) {
+        if (!Array.isArray(requested) || requested.length === 0) {
             return new Response(
                 JSON.stringify({ error: 'No items provided' }),
                 { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -63,6 +51,17 @@ serve(async (req) => {
         // Get origin for constructing absolute URLs
         const origin = req.headers.get('origin') || 'https://neferkalihealing.org';
 
+        // The browser only says which product, size and how many. Names, pictures, prices and
+        // discounts always come from the database, so a visitor cannot choose what to pay.
+        const priced = await priceItems(supabase, requested);
+        if ('error' in priced) {
+            return new Response(
+                JSON.stringify({ error: priced.error }),
+                { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            );
+        }
+        const items: CheckoutItem[] = priced.items;
+
         // Calculate cart subtotal
         const cartTotal = items.reduce((sum: number, item: CheckoutItem) =>
             sum + (item.price * item.quantity), 0
@@ -71,7 +70,7 @@ serve(async (req) => {
         // Extract product IDs for coupon validation
         const productIds = items.map((item: CheckoutItem) => item.productId);
 
-        // Validate coupon if provided (except FREESHIPTEST which is just for testing)
+        // Validate coupon if provided
         let validatedCoupon: {
             coupon_id: string | null;
             discount_type: string | null;
@@ -79,7 +78,7 @@ serve(async (req) => {
             discount_amount: number | null;
         } | null = null;
 
-        if (couponCode && couponCode.toUpperCase() !== 'FREESHIPTEST') {
+        if (couponCode) {
             const { data: couponResult, error: couponError } = await supabase
                 .rpc('validate_coupon', {
                     p_code: couponCode,
@@ -195,7 +194,6 @@ serve(async (req) => {
             const FREE_SHIPPING_THRESHOLD = 75.00;
             const SEA_MOSS_WEIGHT_THRESHOLD_OZ = 40;
             const SEA_MOSS_FLAT_SHIPPING_CENTS = 2300; // $23.00
-            const isTestCoupon = couponCode && couponCode.toUpperCase() === 'FREESHIPTEST';
             const isFreeShippingCoupon = validatedCoupon?.discount_type === 'free_shipping';
 
             // --- Sea Moss heavy-order detection ---
@@ -298,7 +296,7 @@ serve(async (req) => {
                             },
                         },
                     ];
-                } else if (isTestCoupon || isFreeShippingCoupon || cartTotal >= FREE_SHIPPING_THRESHOLD) {
+                } else if (isFreeShippingCoupon || cartTotal >= FREE_SHIPPING_THRESHOLD) {
                     // FREE SHIPPING
                     sessionParams.shipping_options = [
                         {
