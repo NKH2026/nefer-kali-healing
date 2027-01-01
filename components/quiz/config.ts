@@ -154,10 +154,12 @@ export function match(a: Answers, c: QuizConfig, items: Item[]): { picks: Match[
 }
 
 export const MOST_BLOGS = 3;
+/** These answers to the first question go straight to the blogs, and show every one that is ticked. No products are shown, because the safety question was not asked. */
+export const STRAIGHT_TO_BLOGS = ['spirit', 'herbs'];
 /** Blogs an admin chose for this interest. Articles about herbs stay hidden unless the safety answer is "no". */
 export function matchBlogs(a: Answers, c: QuizConfig, blogs: Blog[]): Blog[] {
   return blogs.filter(b => {
     const p = c.blogs[b.slug];
     return !!p?.intents.length && (a.safety === 'no' || p.everyone) && (a.intent === 'skip' || p.intents.includes(a.intent));
-  }).slice(0, MOST_BLOGS);
+  }).slice(0, STRAIGHT_TO_BLOGS.includes(a.intent) ? undefined : MOST_BLOGS);
 }

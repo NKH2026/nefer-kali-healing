@@ -1283,3 +1283,78 @@ as $$
 $$;
 comment on function public.is_admin() is 'Requires admin membership and verified MFA (aal2).';
 commit;
+
+-- ############################################################################
+-- # 20270101000000_close_public_write_gaps.sql
+-- ############################################################################
+
+-- Visitors could add, replace or delete files in these buckets, and change stock counts.
+-- After this, only administrators can change files and only the payment system can change stock.
+-- Everyone can still see the pictures: the buckets stay public.
+
+do $$
+declare p record;
+begin
+  for p in
+    select policyname from pg_policies
+    where schemaname = 'storage' and tablename = 'objects'
+      and cmd in ('INSERT', 'UPDATE', 'DELETE')
+      and concat(qual, with_check) ~ '''(blog-images|product-images|review-media|Events-Media|digital-products)'''
+      and concat(qual, with_check) !~ 'is_admin'
+  loop
+    execute format('drop policy %I on storage.objects', p.policyname);
+  end loop;
+end $$;
+
+-- This one let anyone list the paid downloads. Links already sent to buyers keep working.
+drop policy if exists "Allow public reads from digital-products" on storage.objects;
+
+drop policy if exists "Admins manage shop files" on storage.objects;
+create policy "Admins manage shop files" on storage.objects for all to authenticated
+  using (bucket_id in ('blog-images', 'product-images', 'review-media', 'Events-Media', 'digital-products') and public.is_admin())
+  with check (bucket_id in ('blog-images', 'product-images', 'review-media', 'Events-Media', 'digital-products') and public.is_admin());
+
+revoke execute on function public.decrement_inventory(uuid, uuid, integer) from public, anon, authenticated;
+revoke execute on function public.increment_inventory(uuid, uuid, integer) from public, anon, authenticated;
+grant execute on function public.decrement_inventory(uuid, uuid, integer) to service_role;
+grant execute on function public.increment_inventory(uuid, uuid, integer) to service_role;
+
+-- ############################################################################
+-- # 20270101010000_turn_on_review_emails.sql
+-- ############################################################################
+
+-- Turns on the daily review request emails. The job has failed every day because pg_net, which
+-- lets the database call a web address, was never enabled. It also never proved who it was.
+-- Safe to run more than once.
+
+create extension if not exists pg_net;
+
+-- A random key made here and kept in the vault. Nobody needs to see or copy it.
+do $$
+begin
+  if not exists (select 1 from vault.secrets where name = 'review_job_key') then
+    perform vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'review_job_key', 'Lets the daily job run send-review-email');
+  end if;
+end $$;
+
+create or replace function public.is_review_job(p_key text)
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (select 1 from vault.decrypted_secrets where name = 'review_job_key' and decrypted_secret = p_key);
+$$;
+revoke execute on function public.is_review_job(text) from public, anon, authenticated;
+grant execute on function public.is_review_job(text) to service_role;
+
+-- Same name as the old job, so this replaces it. 15:00 UTC is mid morning in Indiana.
+select cron.schedule('send-review-emails', '0 15 * * *', $job$
+  select net.http_post(
+    url := 'https://rwvdvobopcfzalfausxg.supabase.co/functions/v1/send-review-email',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'x-job-key', (select decrypted_secret from vault.decrypted_secrets where name = 'review_job_key')
+    ),
+    body := '{}'::jsonb
+  );
+$job$);

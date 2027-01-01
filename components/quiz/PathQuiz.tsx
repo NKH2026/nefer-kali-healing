@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type QuizScene from './scene';
 import { trackEvent } from '../../lib/analytics';
-import { DEFAULTS, loadBlogs, loadConfig, loadItems, match, matchBlogs, type Answers, type Blog, type Item, type QuizConfig } from './config';
+import { DEFAULTS, STRAIGHT_TO_BLOGS, loadBlogs, loadConfig, loadItems, match, matchBlogs, type Answers, type Blog, type Item, type QuizConfig } from './config';
 import { Keep, Picks, Reads } from './Results';
 import './pathQuiz.css';
 
@@ -78,7 +78,9 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
   const welcome = step < 0, done = step >= STEPS.length, s = STEPS[step];
   const path = done ? config.paths[answers.intent] ?? config.paths.skip : null;
   const found = done && items ? match(answers, config, items) : { picks: [], offFormat: false };
-  const reads = done ? matchBlogs(answers, config, blogs) : [];
+  // They came straight here from the first question, so the safety question was never asked.
+  const quick = done && !answers.safety;
+  const reads = done ? matchBlogs(quick ? { ...answers, safety: 'no' } : answers, config, blogs) : [];
   const places = done ? links(answers) : [];
   const where = useRef(-1); where.current = step;
   const heading = welcome ? null : done ? path!.name : s.title;
@@ -184,7 +186,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     timer.current = window.setTimeout(() => {
       if (then) return then();
       if (step >= 0) setAnswers(a => ({ ...a, [STEPS[step].key]: value }));
-      setStep(n => n + 1); setPicked(null);
+      setStep(n => step === 0 && STRAIGHT_TO_BLOGS.includes(value) ? STEPS.length : n + 1); setPicked(null);
     }, reduced() ? 0 : 900);
   };
 
@@ -206,7 +208,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     <div className={`pq pq-${mode}${welcome ? ' pq-welcome' : ''}`} role="dialog" aria-modal="true" aria-labelledby="pq-title" ref={panel} data-clarity-mask="true">
       <canvas ref={canvas} className="pq-canvas" aria-hidden="true" />
       <div className="pq-bar">
-        {welcome ? <span /> : <button className="pq-small" onClick={() => setStep(step - 1)} disabled={!!picked}>Back</button>}
+        {welcome ? <span /> : <button className="pq-small" onClick={() => setStep(quick ? 0 : step - 1)} disabled={!!picked}>Back</button>}
         {welcome ? <span /> : (
           <span className="pq-progress" role="img" aria-label={done ? 'Finished' : `Question ${step + 1} of ${STEPS.length}`}>
             {STEPS.map((q, i) => <Moon key={q.key} index={i} state={i < step ? 'done' : i === step ? 'now' : 'next'} />)}
@@ -225,7 +227,8 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
           : <h2 className="pq-title" id="pq-title" ref={title} tabIndex={-1}>{heading}</h2>}
         {!welcome && !done && s.hint && <p className="pq-hint">{s.hint}</p>}
         {done && <p className="pq-hint">{path!.why}</p>}
-        {done && answers.safety !== 'no' && (
+        {quick && <p className="pq-hint">These are for learning, not medical advice. Please talk with a health professional before taking any herbs.</p>}
+        {done && !quick && answers.safety !== 'no' && (
           <p className="pq-hint">Please talk with a health professional before taking any herbs. These places don’t involve taking anything.</p>
         )}
         {done && answers.first !== 'shop' && <Reads blogs={reads} onOpen={slug => go(`/wisdom/${slug}`, 'article')} />}
@@ -237,6 +240,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
           {done && places.map((l, i) => option(l.to, l.label, i, () => go(l.to, 'page')))}
         </div>
         {!welcome && !done && s.key !== 'safety' && <button className="pq-small pq-again" onClick={skip} disabled={!!picked}>Skip this question</button>}
+        {quick && <button className="pq-small pq-again" onClick={() => setStep(1)}>Keep going to see offerings too</button>}
         {done && <Keep path={path!} picks={found.picks} blogs={reads} links={places} />}
         {done && <button className="pq-small pq-again" onClick={restart}>Clear my answers and start over</button>}
       </div>

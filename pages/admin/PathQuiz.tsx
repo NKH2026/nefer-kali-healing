@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, Check, Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { DEFAULTS, FORMATS, MOST_BLOGS, SETTINGS_KEY, guessFormat, labelOf, loadBlogs, loadConfig, loadItems, locked, match, matchBlogs, problem, type Answers, type Approval, type Blog, type BlogPick, type Format, type Item, type QuizConfig } from '../../components/quiz/config';
+import { DEFAULTS, FORMATS, MOST_BLOGS, SETTINGS_KEY, STRAIGHT_TO_BLOGS, guessFormat, labelOf, loadBlogs, loadConfig, loadItems, locked, match, matchBlogs, problem, type Answers, type Approval, type Blog, type BlogPick, type Format, type Item, type QuizConfig } from '../../components/quiz/config';
 
 const box = 'bg-white/5 border border-white/10 rounded-xl p-5 space-y-4';
 const input = 'w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white font-urbanist placeholder:text-gray-500 focus:border-purple-500/50 focus:outline-none';
@@ -58,7 +58,7 @@ const PathQuizAdmin = () => {
   };
 
   const tried = match(test, config, items), triedBlogs = matchBlogs(test, config, blogs);
-  const crowded = INTERESTS.filter(v => blogs.filter(b => config.blogs[b.slug]?.intents.includes(v)).length > MOST_BLOGS);
+  const crowded = INTERESTS.filter(v => !STRAIGHT_TO_BLOGS.includes(v) && blogs.filter(b => config.blogs[b.slug]?.intents.includes(v)).length > MOST_BLOGS);
   const pick = (key: string, label: string, options: [string, string][]) => (
     <label className={`block space-y-2 ${small}`}>{label}
       <select className={input} value={test[key]} onChange={e => setTest({ ...test, [key]: e.target.value })}>{options.map(([v, l]) => <option key={v} value={v} className="bg-black">{l}</option>)}</select>
@@ -119,7 +119,7 @@ const PathQuizAdmin = () => {
 
       {tab === 'blogs' && <section className="space-y-4">
         <h3 className="text-xl font-cinzel text-white">Blogs the quiz may suggest</h3>
-        <p className={small}>Tick who should see each blog. New blogs appear here once they are published. The quiz shows up to {MOST_BLOGS} at a time, newest first.</p>
+        <p className={small}>Tick who should see each blog. New blogs appear here once they are published. People who choose {STRAIGHT_TO_BLOGS.map(interest).join(' or ')} go straight to every blog you tick for it, with a reminder to ask a health professional before taking any herbs. Other answers show up to {MOST_BLOGS}, newest first.</p>
         {crowded.length > 0 && <p className="text-sm text-amber-300 font-urbanist">More than {MOST_BLOGS} blogs are ticked for {crowded.map(interest).join(', ')}, so only the newest {MOST_BLOGS} will show.</p>}
         {!blogs.length && <p className={small}>You have no published blogs yet.</p>}
         {blogs.map(b => {
