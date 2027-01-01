@@ -239,8 +239,8 @@ const OrderConfirmation: React.FC = () => {
                 {/* Contact Info */}
                 <p className="text-center text-white/40 text-sm font-urbanist mt-8">
                     Questions about your order? Contact us at{' '}
-                    <a href="mailto:asasa@neferkalihealing.org" className="text-[#D4AF37] hover:underline">
-                        asasa@neferkalihealing.org
+                    <a href="mailto:info@neferkalihealing.org" className="text-[#D4AF37] hover:underline">
+                        info@neferkalihealing.org
                     </a>
                 </p>
             </div>

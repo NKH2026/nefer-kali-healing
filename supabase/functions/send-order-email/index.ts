@@ -21,7 +21,7 @@ const NONPROFIT_INFO = {
   name: 'Nefer Kali Healing',
   ein: '99-3021724',
   address: 'PO Box 322, McCordsville, IN 46055',
-  email: 'asasa@neferkalihealing.org',
+  email: 'info@neferkalihealing.org',
 };
 
 // Email templates
@@ -347,10 +347,9 @@ serve(async (req) => {
       );
     }
 
-    const result = await response.json();
-
+    // EmailJS answers with the plain word OK, not JSON.
     return new Response(
-      JSON.stringify({ success: true, emailId: result.id }),
+      JSON.stringify({ success: true }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
