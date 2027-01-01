@@ -1,45 +1,23 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type QuizScene from './scene';
+import { trackEvent } from '../../lib/analytics';
+import { DEFAULTS, loadConfig, loadItems, match, type Answers, type Item, type QuizConfig } from './config';
+import { Keep, Picks } from './Results';
 import './pathQuiz.css';
 
 /*
- * "Find My Path" quiz (draft).
- * Answers live only in component state: nothing is saved, sent or tracked.
+ * "Find My Path" quiz.
+ * Answers live only in component state: nothing about them is saved, sent or tracked.
  * Microsoft Clarity records sessions on this site. Masking hides text but not which
  * button was tapped, so recording is stopped for the rest of the page view on opening.
- * Results link to areas of the site, never to a specific ingestible product,
- * until the admin approves product mappings.
+ * Counts sent to Google Analytics say only that the quiz was opened, finished, left
+ * (and at which question number) or clicked through. They never include an answer.
+ * Wording, product sign-off and matching rules live in config.ts.
  */
-
-type Step = { key: string; title: string; hint?: string; options: [string, string][] };
-
-const STEPS: Step[] = [
-  { key: 'intent', title: 'What brings you here?', options: [
-    ['cycle', 'My cycle'], ['rest', 'Rest and ritual'], ['nourish', 'Daily nourishment'],
-    ['spirit', 'Spiritual study'], ['herbs', 'Learning herbs']] },
-  { key: 'level', title: 'New to herbs?', options: [
-    ['new', 'Just beginning'], ['some', 'I use them sometimes'], ['deep', 'They are part of my life']] },
-  { key: 'format', title: 'What calls to you?', options: [
-    ['tea', 'Teas'], ['extract', 'Extracts'], ['seamoss', 'Sea moss'],
-    ['journal', 'Journals and guides'], ['open', 'Surprise me']] },
-  { key: 'first', title: 'Where to first?', options: [
-    ['learn', 'Learn something'], ['shop', 'Look at offerings'], ['community', 'Join the community']] },
-  { key: 'safety', title: 'Quick safety check',
-    hint: 'Are you pregnant or breastfeeding, taking medicine, under 18, or living with allergies or a health condition?',
-    options: [['no', 'No, none of these'], ['yes', 'Yes or not sure'], ['skip', 'I’d rather not say']] },
-];
-
-const PATHS: Record<string, { name: string; why: string }> = {
-  cycle: { name: 'The Cycle Keeper', why: 'You want to understand your rhythm.' },
-  rest: { name: 'The Moon Rester', why: 'You are making room for rest and ritual.' },
-  nourish: { name: 'The Earth Tender', why: 'You want care you can return to each day.' },
-  spirit: { name: 'The Star Student', why: 'You are here to study and reflect.' },
-  herbs: { name: 'The Plant Listener', why: 'You want to know the plants themselves.' },
-};
 
 type Link = { label: string; to: string };
 
-function links(a: Record<string, string>): Link[] {
+function links(a: Answers): Link[] {
   // Flagged or skipped: no products and no preparation or dosage guides.
   if (a.safety !== 'no') return [
     { label: 'Read the Wisdom articles', to: '/wisdom' },
@@ -51,7 +29,8 @@ function links(a: Record<string, string>): Link[] {
     shop: { label: 'See the offerings', to: '/offerings' },
     community: { label: 'Join the community', to: '/community' },
   };
-  return [all[a.first], ...Object.entries(all).filter(([k]) => k !== a.first).map(([, v]) => v)];
+  const first = all[a.first] ? a.first : 'learn';
+  return [all[first], ...Object.entries(all).filter(([k]) => k !== first).map(([, v]) => v)];
 }
 
 const stopRecording = () => { try { (window as any).clarity?.('stop'); } catch { /* analytics is optional */ } };
@@ -60,7 +39,7 @@ const headlineRoom = (share = 0.33) => Math.max(150, Math.min(400, window.innerH
 
 /** Progress is told by the moon: a thin crescent at the first question, full at the last. */
 const Moon: React.FC<{ index: number; state: 'done' | 'now' | 'next' }> = ({ index, state }) => {
-  const x = 9 - (18 * (index + 1)) / STEPS.length;
+  const x = 9 - (18 * (index + 1)) / DEFAULTS.steps.length;
   return (
     <svg viewBox="-12 -12 24 24" className={`pq-moon pq-moon-${state}`}>
       <circle r="9" />
@@ -85,25 +64,34 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
   const [inHero, setInHero] = useState(home);
   const [tucked, setTucked] = useState(false);
   const [step, setStep] = useState(-1);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Answers>({});
+  const [config, setConfig] = useState<QuizConfig>(DEFAULTS);
+  const [items, setItems] = useState<Item[] | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [mode, setMode] = useState<'loading' | 'live' | 'plain'>('loading');
   const panel = useRef<HTMLDivElement>(null), opener = useRef<HTMLElement | null>(null), canvas = useRef<HTMLCanvasElement>(null);
   const title = useRef<HTMLHeadingElement>(null), sun = useRef<HTMLDivElement>(null), name = useRef<HTMLDivElement>(null);
   const scene = useRef<QuizScene | null>(null), timer = useRef(0);
 
+  const STEPS = config.steps;
   const welcome = step < 0, done = step >= STEPS.length, s = STEPS[step];
-  const path = done ? PATHS[answers.intent] : null;
+  const path = done ? config.paths[answers.intent] ?? config.paths.skip : null;
+  const found = done && items ? match(answers, config, items) : { picks: [], offFormat: false };
+  const places = done ? links(answers) : [];
+  const where = useRef(-1); where.current = step;
   const heading = welcome ? null : done ? path!.name : s.title;
 
   const close = useCallback(() => {
-    clearTimeout(timer.current); setOpen(false); setPicked(null);
+    if (where.current < DEFAULTS.steps.length) trackEvent('quiz_close', { question: where.current + 1 });
+    clearTimeout(timer.current); setOpen(false); setPicked(null); setStep(-1); setAnswers({});
     setTimeout(() => opener.current?.focus(), 0);
   }, []);
   const restart = () => { setStep(-1); setAnswers({}); };
   const begin = useCallback(() => {
     opener.current = document.activeElement as HTMLElement | null;
-    stopRecording(); setStep(-1); setAnswers({}); setOpen(true);
+    stopRecording(); setStep(-1); setAnswers({}); setOpen(true); trackEvent('quiz_start');
+    // If either fails, the quiz still works with its built-in wording and no product suggestions.
+    Promise.all([loadConfig(), loadItems()]).then(([c, i]) => { if (where.current < 0) setConfig(c); else setConfig(o => ({ ...o, products: c.products })); setItems(i); }).catch(() => setItems([]));
   }, []);
 
   useEffect(() => { window.addEventListener('path-quiz-open', begin); return () => window.removeEventListener('path-quiz-open', begin); }, [begin]);
@@ -139,7 +127,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
         await loadFont();
         if (gone || !canvas.current) return;
         scene.current = new Scene(canvas.current, reduced());
-        STEPS.slice(0, 2).forEach(q => scene.current!.prewarm(q.title));
+        DEFAULTS.steps.slice(0, 2).forEach(q => scene.current!.prewarm(q.title));
         // Phones can reclaim graphics memory; fall back to plain text rather than a blank page.
         canvas.current.addEventListener('webglcontextlost', () => setMode('plain'), { once: true });
         setMode('live');
@@ -160,8 +148,9 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     const h = sc.setHeadline(heading, heading ? title.current : null, headlineRoom(done || s?.hint ? 0.27 : 0.33));
     if (h && title.current) title.current.style.height = `${h}px`;
     if (STEPS[step + 1]) sc.prewarm(STEPS[step + 1].title);
-    if (step === STEPS.length - 1) sc.prewarm(PATHS[answers.intent].name);
-  }, [open, mode, step]);
+    if (step === STEPS.length - 1) sc.prewarm(config.paths[answers.intent]?.name || '');
+  }, [open, mode, step, heading]);
+  useEffect(() => { if (open && done) trackEvent('quiz_complete'); }, [open, done]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,7 +159,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
       if (e.key !== 'Tab') return;
-      const f = panel.current!.querySelectorAll<HTMLElement>('button:not(:disabled)');
+      const f = panel.current!.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),summary');
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && (document.activeElement === first || document.activeElement === title.current)) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -195,6 +184,9 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
       setStep(n => n + 1); setPicked(null);
     }, reduced() ? 0 : 900);
   };
+
+  const skip = () => { if (picked) return; setAnswers(a => ({ ...a, [s.key]: 'skip' })); setStep(n => n + 1); };
+  const go = (to: string, kind: string) => { trackEvent('quiz_result_click', { kind }); close(); onNavigate(to); };
 
   if (!open) return inHero ? null : (
     <button className={`pq-launch pq-launch-small${tucked ? ' pq-tucked' : ''}`} tabIndex={tucked ? -1 : 0} onClick={begin}><span>Find my path</span></button>
@@ -233,12 +225,15 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
         {done && answers.safety !== 'no' && (
           <p className="pq-hint">Please talk with a health professional before taking any herbs. These places don’t involve taking anything.</p>
         )}
+        {done && <Picks {...found} answers={answers} onOpen={slug => go(`/offerings/${slug}`, 'product')} />}
         <div className={`pq-options${!welcome && !done && s.options.length > 3 ? ' pq-grid' : ''}`}>
           {welcome && option('start', 'Find my path', 0)}
           {!welcome && !done && s.options.map(([v, l], i) => option(v, l, i))}
-          {done && links(answers).map((l, i) => option(l.to, l.label, i, () => { close(); onNavigate(l.to); }))}
+          {done && places.map((l, i) => option(l.to, l.label, i, () => go(l.to, 'page')))}
         </div>
-        {done && <button className="pq-small pq-again" onClick={restart}>Start over</button>}
+        {!welcome && !done && s.key !== 'safety' && <button className="pq-small pq-again" onClick={skip} disabled={!!picked}>Skip this question</button>}
+        {done && <Keep path={path!} picks={found.picks} links={places} />}
+        {done && <button className="pq-small pq-again" onClick={restart}>Clear my answers and start over</button>}
       </div>
     </div>
   );
