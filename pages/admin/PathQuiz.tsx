@@ -6,12 +6,14 @@ import { DEFAULTS, FORMATS, MOST_BLOGS, SETTINGS_KEY, guessFormat, labelOf, load
 const box = 'bg-white/5 border border-white/10 rounded-xl p-5 space-y-4';
 const input = 'w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white font-urbanist placeholder:text-gray-500 focus:border-purple-500/50 focus:outline-none';
 const small = 'text-sm text-gray-400 font-urbanist';
+const TABS = [['products', 'Products'], ['blogs', 'Blogs'], ['test', 'Try it'], ['words', 'Words']] as const;
 const INTERESTS = DEFAULTS.steps[0].options.map(([v]) => v);
 
 const PathQuizAdmin = () => {
   const [config, setConfig] = useState<QuizConfig | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [tab, setTab] = useState<typeof TABS[number][0]>('products');
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -41,7 +43,7 @@ const PathQuizAdmin = () => {
 
   const save = async () => {
     const unfinished = items.find(i => config.products[i.slug]?.on && !locked(i.slug) && /^(Choose|Write)/.test(problem(i, config.products[i.slug])));
-    if (unfinished) { setMessage({ ok: false, text: `${unfinished.name}: ${problem(unfinished, config.products[unfinished.slug])}` }); return; }
+    if (unfinished) { setTab('products'); setMessage({ ok: false, text: `${unfinished.name}: ${problem(unfinished, config.products[unfinished.slug])}` }); return; }
     setSaving(true);
     try {
       // Two people editing at once: never write over a newer save without saying so.
@@ -70,7 +72,14 @@ const PathQuizAdmin = () => {
         <p className="text-gray-400 font-urbanist">Choose the products and blogs the “Find my path” quiz may suggest, and change its words. Nothing that is eaten or drunk is suggested until you approve it here.</p>
       </div>
 
-      <section className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Parts of the quiz">
+        {TABS.map(([v, l]) => (
+          <button key={v} aria-pressed={tab === v} onClick={() => setTab(v)}
+            className={`min-h-[48px] px-5 rounded-lg border font-urbanist text-base ${tab === v ? 'bg-purple-600 border-purple-400 text-white' : 'bg-white/5 border-white/10 text-gray-300 hover:text-white'}`}>{l}</button>
+        ))}
+      </div>
+
+      {tab === 'products' && <section className="space-y-4">
         <h3 className="text-xl font-cinzel text-white">Products the quiz may suggest</h3>
         {items.map(i => {
           const a = config.products[i.slug], on = !!a?.on && !locked(i.slug), why = problem(i, a);
@@ -106,9 +115,9 @@ const PathQuizAdmin = () => {
             </div>
           );
         })}
-      </section>
+      </section>}
 
-      <section className="space-y-4">
+      {tab === 'blogs' && <section className="space-y-4">
         <h3 className="text-xl font-cinzel text-white">Blogs the quiz may suggest</h3>
         <p className={small}>Tick who should see each blog. New blogs appear here once they are published. The quiz shows up to {MOST_BLOGS} at a time, newest first.</p>
         {crowded.length > 0 && <p className="text-sm text-amber-300 font-urbanist">More than {MOST_BLOGS} blogs are ticked for {crowded.map(interest).join(', ')}, so only the newest {MOST_BLOGS} will show.</p>}
@@ -133,9 +142,9 @@ const PathQuizAdmin = () => {
             </div>
           );
         })}
-      </section>
+      </section>}
 
-      <section className={box}>
+      {tab === 'test' && <section className={box}>
         <h3 className="text-xl font-cinzel text-white">Try it before you save</h3>
         <div className="grid sm:grid-cols-3 gap-4">
           {pick('intent', config.steps[0].title, [...config.steps[0].options, ['skip', 'Skipped']])}
@@ -144,9 +153,9 @@ const PathQuizAdmin = () => {
         </div>
         <p className="text-white font-urbanist">{tried.picks.length ? `The quiz would suggest: ${tried.picks.map(m => m.item.name).join(', ')}.` : 'The quiz would suggest no products.'}</p>
         <p className="text-white font-urbanist">{triedBlogs.length ? `The quiz would suggest these blogs: ${triedBlogs.map(b => b.title).join('; ')}.` : 'The quiz would suggest no blogs, only the general links.'}</p>
-      </section>
+      </section>}
 
-      <section className="space-y-4">
+      {tab === 'words' && <section className="space-y-4">
         <h3 className="text-xl font-cinzel text-white">The words</h3>
         {config.steps.map((s, n) => s.key === 'safety' ? (
           <div key={s.key} className={box}><p className="text-white font-urbanist">{s.title}</p><p className={small}>{s.hint}</p><p className={small}>This question stays fixed because it decides whether products can be shown at all.</p></div>
@@ -163,7 +172,7 @@ const PathQuizAdmin = () => {
             <input aria-label="Path description" className={input} maxLength={90} value={p.why} onChange={e => change({ paths: { ...config.paths, [k]: { ...p, why: e.target.value } } })} />
           </div>
         ); })}
-      </section>
+      </section>}
 
       <div className="fixed bottom-0 left-0 right-0 lg:left-64 z-30 bg-black/90 border-t border-white/10 p-4 pr-24 flex flex-wrap items-center gap-4">
         <button onClick={save} disabled={saving || !dirty} className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-500 disabled:bg-purple-900 disabled:text-gray-400 rounded-lg text-white font-urbanist font-medium">
