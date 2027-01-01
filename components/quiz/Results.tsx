@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { subscribeToNewsletter } from '../../lib/kit';
-import { FORMATS, type Answers, type Match, type Path } from './config';
+import { FORMATS, type Answers, type Blog, type Match, type Path } from './config';
 
 const money = (m: Match) => m.item.price ? `${m.item.from ? 'from ' : ''}$${m.item.price.toFixed(2)}` : 'Contact us for the price';
 
@@ -38,11 +38,29 @@ export function Picks({ picks, answers, offFormat, onOpen }: { picks: Match[]; a
   );
 }
 
+export function Reads({ blogs, onOpen }: { blogs: Blog[]; onOpen: (slug: string) => void }) {
+  if (!blogs.length) return null;
+  return (
+    <section className="pq-picks" aria-label="Articles for you">
+      {blogs.map(b => (
+        <article className="pq-card" key={b.slug}>
+          {b.image && <img src={b.image} alt="" loading="lazy" />}
+          <div className={b.image ? undefined : 'pq-wide'}>
+            <h3>{b.title}</h3>
+            {b.excerpt && <p className="pq-clip">{b.excerpt}</p>}
+          </div>
+          <div className="pq-more"><button className="pq-see" aria-label={`Read ${b.title}`} onClick={() => onOpen(b.slug)}>Read the article</button></div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 /** Sends from the visitor's own phone or email app, so the site never receives their result. */
-export function Keep({ path, picks, links }: { path: Path; picks: Match[]; links: { label: string; to: string }[] }) {
+export function Keep({ path, picks, blogs, links }: { path: Path; picks: Match[]; blogs: Blog[]; links: { label: string; to: string }[] }) {
   const [note, setNote] = useState(''), [email, setEmail] = useState(''), [join, setJoin] = useState<'closed' | 'open' | 'busy' | 'done'>('closed');
   const site = 'https://www.neferkalihealing.org';
-  const text = [`My path: ${path.name}`, path.why, '', ...picks.map(m => `${m.item.name}: ${site}/offerings/${m.item.slug}`), ...links.map(l => `${l.label}: ${site}${l.to}`)].join('\n');
+  const text = [`My path: ${path.name}`, path.why, '', ...picks.map(m => `${m.item.name}: ${site}/offerings/${m.item.slug}`), ...blogs.map(b => `${b.title}: ${site}/wisdom/${b.slug}`), ...links.map(l => `${l.label}: ${site}${l.to}`)].join('\n');
   const send = async () => {
     setNote('');
     try {

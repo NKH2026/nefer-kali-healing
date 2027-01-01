@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type QuizScene from './scene';
 import { trackEvent } from '../../lib/analytics';
-import { DEFAULTS, loadConfig, loadItems, match, type Answers, type Item, type QuizConfig } from './config';
-import { Keep, Picks } from './Results';
+import { DEFAULTS, loadBlogs, loadConfig, loadItems, match, matchBlogs, type Answers, type Blog, type Item, type QuizConfig } from './config';
+import { Keep, Picks, Reads } from './Results';
 import './pathQuiz.css';
 
 /*
@@ -67,6 +67,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
   const [answers, setAnswers] = useState<Answers>({});
   const [config, setConfig] = useState<QuizConfig>(DEFAULTS);
   const [items, setItems] = useState<Item[] | null>(null);
+  const [blogs, setBlogs] = useState<Blog[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   const [mode, setMode] = useState<'loading' | 'live' | 'plain'>('loading');
   const panel = useRef<HTMLDivElement>(null), opener = useRef<HTMLElement | null>(null), canvas = useRef<HTMLCanvasElement>(null);
@@ -77,6 +78,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
   const welcome = step < 0, done = step >= STEPS.length, s = STEPS[step];
   const path = done ? config.paths[answers.intent] ?? config.paths.skip : null;
   const found = done && items ? match(answers, config, items) : { picks: [], offFormat: false };
+  const reads = done ? matchBlogs(answers, config, blogs) : [];
   const places = done ? links(answers) : [];
   const where = useRef(-1); where.current = step;
   const heading = welcome ? null : done ? path!.name : s.title;
@@ -91,7 +93,8 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     opener.current = document.activeElement as HTMLElement | null;
     stopRecording(); setStep(-1); setAnswers({}); setOpen(true); trackEvent('quiz_start');
     // If either fails, the quiz still works with its built-in wording and no product suggestions.
-    Promise.all([loadConfig(), loadItems()]).then(([c, i]) => { if (where.current < 0) setConfig(c); else setConfig(o => ({ ...o, products: c.products })); setItems(i); }).catch(() => setItems([]));
+    Promise.all([loadConfig(), loadItems()]).then(([c, i]) => { if (where.current < 0) setConfig(c); else setConfig(o => ({ ...o, products: c.products, blogs: c.blogs })); setItems(i); }).catch(() => setItems([]));
+    loadBlogs().then(setBlogs).catch(() => setBlogs([]));
   }, []);
 
   useEffect(() => { window.addEventListener('path-quiz-open', begin); return () => window.removeEventListener('path-quiz-open', begin); }, [begin]);
@@ -225,14 +228,16 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
         {done && answers.safety !== 'no' && (
           <p className="pq-hint">Please talk with a health professional before taking any herbs. These places don’t involve taking anything.</p>
         )}
+        {done && answers.first !== 'shop' && <Reads blogs={reads} onOpen={slug => go(`/wisdom/${slug}`, 'article')} />}
         {done && <Picks {...found} answers={answers} onOpen={slug => go(`/offerings/${slug}`, 'product')} />}
+        {done && answers.first === 'shop' && <Reads blogs={reads} onOpen={slug => go(`/wisdom/${slug}`, 'article')} />}
         <div className={`pq-options${!welcome && !done && s.options.length > 3 ? ' pq-grid' : ''}`}>
           {welcome && option('start', 'Find my path', 0)}
           {!welcome && !done && s.options.map(([v, l], i) => option(v, l, i))}
           {done && places.map((l, i) => option(l.to, l.label, i, () => go(l.to, 'page')))}
         </div>
         {!welcome && !done && s.key !== 'safety' && <button className="pq-small pq-again" onClick={skip} disabled={!!picked}>Skip this question</button>}
-        {done && <Keep path={path!} picks={found.picks} links={places} />}
+        {done && <Keep path={path!} picks={found.picks} blogs={reads} links={places} />}
         {done && <button className="pq-small pq-again" onClick={restart}>Clear my answers and start over</button>}
       </div>
     </div>

@@ -56,6 +56,8 @@
 .pq-card .pq-soft,.pq-soft{font-size:15px;line-height:1.5;color:#cfc6b0}
 .pq-card>div:last-child{grid-column:1/-1}
 .pq-card .pq-care{padding-left:12px;border-left:2px solid #d4af37}
+.pq-card .pq-wide{grid-column:1/-1}
+.pq-card .pq-clip{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .pq-card summary{min-height:44px;display:flex;align-items:center;color:#e9dcb4;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .pq-see{width:100%;min-height:54px;margin-top:6px;border:0;border-radius:99px;background:linear-gradient(100deg,#b8912c,#e9c95f 55%,#c9a233);color:#0a0a0a;font:600 21px/1 'Cormorant Garamond',serif;cursor:pointer}
 .pq-keep{margin-top:16px;text-align:center}

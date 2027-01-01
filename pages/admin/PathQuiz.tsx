@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, Check, Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { DEFAULTS, FORMATS, SETTINGS_KEY, guessFormat, labelOf, loadConfig, loadItems, locked, match, problem, type Answers, type Approval, type Format, type Item, type QuizConfig } from '../../components/quiz/config';
+import { DEFAULTS, FORMATS, MOST_BLOGS, SETTINGS_KEY, guessFormat, labelOf, loadBlogs, loadConfig, loadItems, locked, match, matchBlogs, problem, type Answers, type Approval, type Blog, type BlogPick, type Format, type Item, type QuizConfig } from '../../components/quiz/config';
 
 const box = 'bg-white/5 border border-white/10 rounded-xl p-5 space-y-4';
 const input = 'w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white font-urbanist placeholder:text-gray-500 focus:border-purple-500/50 focus:outline-none';
@@ -11,13 +11,14 @@ const INTERESTS = DEFAULTS.steps[0].options.map(([v]) => v);
 const PathQuizAdmin = () => {
   const [config, setConfig] = useState<QuizConfig | null>(null);
   const [items, setItems] = useState<Item[]>([]);
+  const [blogs, setBlogs] = useState<Blog[]>([]);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [test, setTest] = useState<Answers>({ intent: 'cycle', format: 'open', safety: 'no' });
 
   useEffect(() => {
-    Promise.all([loadConfig(), loadItems()]).then(([c, i]) => { setConfig(c); setItems(i); })
+    Promise.all([loadConfig(), loadItems(), loadBlogs()]).then(([c, i, b]) => { setConfig(c); setItems(i); setBlogs(b); })
       .catch(() => setMessage({ ok: false, text: 'The quiz settings did not load. Refresh the page to try again.' }));
   }, []);
   useEffect(() => {
@@ -33,6 +34,7 @@ const PathQuizAdmin = () => {
     const old = config.products[i.slug] || { on: false, format: guessFormat(i), intents: [], why: '', care: '' };
     change({ products: { ...config.products, [i.slug]: { ...old, ...a } } });
   };
+  const setBlog = (slug: string, b: Partial<BlogPick>) => change({ blogs: { ...config.blogs, [slug]: { intents: [], everyone: false, ...config.blogs[slug], ...b } } });
   const setStep = (key: string, title: string | null, option?: [string, string]) => change({
     steps: config.steps.map(s => s.key !== key ? s : { ...s, title: title ?? s.title, options: option ? s.options.map(o => o[0] === option[0] ? option : o) : s.options }) });
   const interest = (v: string) => config.steps[0].options.find(o => o[0] === v)![1];
@@ -53,7 +55,8 @@ const PathQuizAdmin = () => {
     finally { setSaving(false); }
   };
 
-  const tried = match(test, config, items);
+  const tried = match(test, config, items), triedBlogs = matchBlogs(test, config, blogs);
+  const crowded = INTERESTS.filter(v => blogs.filter(b => config.blogs[b.slug]?.intents.includes(v)).length > MOST_BLOGS);
   const pick = (key: string, label: string, options: [string, string][]) => (
     <label className={`block space-y-2 ${small}`}>{label}
       <select className={input} value={test[key]} onChange={e => setTest({ ...test, [key]: e.target.value })}>{options.map(([v, l]) => <option key={v} value={v} className="bg-black">{l}</option>)}</select>
@@ -64,7 +67,7 @@ const PathQuizAdmin = () => {
     <div className="space-y-8 pb-28 max-w-3xl">
       <div>
         <h2 className="text-3xl font-cinzel text-white mb-2">Path quiz</h2>
-        <p className="text-gray-400 font-urbanist">Choose what the “Find my path” quiz may suggest, and change its words. Nothing that is eaten or drunk is suggested until you approve it here.</p>
+        <p className="text-gray-400 font-urbanist">Choose the products and blogs the “Find my path” quiz may suggest, and change its words. Nothing that is eaten or drunk is suggested until you approve it here.</p>
       </div>
 
       <section className="space-y-4">
@@ -105,6 +108,33 @@ const PathQuizAdmin = () => {
         })}
       </section>
 
+      <section className="space-y-4">
+        <h3 className="text-xl font-cinzel text-white">Blogs the quiz may suggest</h3>
+        <p className={small}>Tick who should see each blog. New blogs appear here once they are published. The quiz shows up to {MOST_BLOGS} at a time, newest first.</p>
+        {crowded.length > 0 && <p className="text-sm text-amber-300 font-urbanist">More than {MOST_BLOGS} blogs are ticked for {crowded.map(interest).join(', ')}, so only the newest {MOST_BLOGS} will show.</p>}
+        {!blogs.length && <p className={small}>You have no published blogs yet.</p>}
+        {blogs.map(b => {
+          const p = config.blogs[b.slug] || { intents: [], everyone: false };
+          return (
+            <div key={b.slug} className={box}>
+              <fieldset className="space-y-3"><legend className="text-white font-urbanist text-lg">{b.title}</legend>
+                <p className={small}>Suggest it to people who choose</p>
+                <div className="flex flex-wrap gap-2">{INTERESTS.map(v => (
+                  <label key={v} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-white font-urbanist cursor-pointer">
+                    <input type="checkbox" className="w-5 h-5 accent-purple-500" checked={p.intents.includes(v)} onChange={e => setBlog(b.slug, { intents: e.target.checked ? [...p.intents, v] : p.intents.filter(x => x !== v) })} />{interest(v)}
+                  </label>))}</div>
+                {p.intents.length > 0 && (
+                  <label className={`flex items-start gap-3 cursor-pointer ${small}`}>
+                    <input type="checkbox" className="w-5 h-5 mt-0.5 accent-purple-500 flex-shrink-0" checked={p.everyone} onChange={e => setBlog(b.slug, { everyone: e.target.checked })} />
+                    <span>It does not talk about taking herbs or remedies, so also show it to people who say they are pregnant, take medicine or have a health condition.</span>
+                  </label>
+                )}
+              </fieldset>
+            </div>
+          );
+        })}
+      </section>
+
       <section className={box}>
         <h3 className="text-xl font-cinzel text-white">Try it before you save</h3>
         <div className="grid sm:grid-cols-3 gap-4">
@@ -112,7 +142,8 @@ const PathQuizAdmin = () => {
           {pick('format', config.steps[2].title, [...config.steps[2].options, ['skip', 'Skipped']])}
           {pick('safety', config.steps[4].title, config.steps[4].options)}
         </div>
-        <p className="text-white font-urbanist">{tried.picks.length ? `The quiz would suggest: ${tried.picks.map(m => m.item.name).join(', ')}.` : 'The quiz would suggest no products, only articles, guides and the community.'}</p>
+        <p className="text-white font-urbanist">{tried.picks.length ? `The quiz would suggest: ${tried.picks.map(m => m.item.name).join(', ')}.` : 'The quiz would suggest no products.'}</p>
+        <p className="text-white font-urbanist">{triedBlogs.length ? `The quiz would suggest these blogs: ${triedBlogs.map(b => b.title).join('; ')}.` : 'The quiz would suggest no blogs, only the general links.'}</p>
       </section>
 
       <section className="space-y-4">
