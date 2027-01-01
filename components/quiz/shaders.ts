@@ -82,10 +82,10 @@ void main(){
   gl_FragColor=vec4(c,cov*a*uAlpha); depthAt(h*vEm);
 }`;
 
-const SWAY = /* glsl */ `
+export const SWAY = /* glsl */ `
 uniform float uTime,uGrow,uEm,uFade; uniform vec2 uKick;
 vec3 sway(vec3 p){ float t=uTime; p.x+=uEm*.022*sin(t*.9+p.y/uEm*2.3+p.x/uEm); p.y+=uEm*.028*sin(t*1.15+p.x/uEm*1.7); p.z+=uEm*.03*sin(t*.8+p.x/uEm*2.1); return p; }`;
-const PLANT_FRAG = COMMON + /* glsl */ `
+export const PLANT_FRAG = COMMON + /* glsl */ `
 uniform float uMask; varying vec3 vN; varying vec3 vV; 
 vec3 lit(vec3 alb,float gloss){ vec3 N=normalize(vN); if(N.z<0.) N=-N; vec3 L=normalize(vec3(-.45,.75,.62)); float d=clamp(dot(N,L),0.,1.); vec3 H=normalize(L+vec3(0.,0.,1.));
   vec3 c=alb*(.34+.86*d); c+=alb*vec3(.6,.7,.3)*.25*clamp(dot(-N,L),0.,1.); c+=PALE*pow(clamp(dot(N,H),0.,1.),30.)*gloss*.7; c+=GOLD*pow(1.-abs(N.z),2.5)*.25; return c; }

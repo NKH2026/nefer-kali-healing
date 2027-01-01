@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { Inst, Stage, aim, instanced, seeded, stem } from '../quiz/scene';
-import * as G from '../quiz/shaders';
+import { Inst, Stage, aim, garden, instanced, seeded, stem } from '../quiz/scene';
 
 /**
  * Grow a vine through page points (x from the centre, y downward as negative).
@@ -21,8 +20,9 @@ export function plant(stage: Stage, into: THREE.Group, pts: THREE.Vector3[], em:
     if (k % 23 === 11) flowers.push({ p: p.clone().add(new V(p.x > 0 ? -7 : 7, 0, 9)), q: aim(new V(1, rnd() - 0.5, 0), new V(p.x > 0 ? -0.35 : 0.35, 0.25, 1)), size: em * (0.13 + 0.05 * rnd()), t: at(p.y) + 0.02 });
   }
   const uniforms = { ...stage.shared, uGrow: grow, uFade: { value: 1 }, uEm: { value: em * 0.7 } };
-  const parts: [THREE.BufferGeometry, string, string][] = [[main.g, G.STEM_VERT, G.STEM_FRAG], [instanced(stage.leaf, leaves, rnd), G.LEAF_VERT, G.LEAF_FRAG]];
-  if (flowers.length) parts.push([instanced(stage.flower, flowers, rnd), G.FLOWER_VERT, G.FLOWER_FRAG]);
+  const f = garden(stage);
+  const parts: [THREE.BufferGeometry, string, string][] = [[main.g, f.stemVert, f.stemFrag], [instanced(f.leaf, leaves, rnd), f.leafVert, f.leafFrag]];
+  if (flowers.length) parts.push([instanced(f.flower, flowers, rnd), f.flowerVert, f.flowerFrag]);
   for (const [g, v, f] of parts) {
     const m = new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms, side: THREE.DoubleSide }), mesh = new THREE.Mesh(g, m);
     mesh.frustumCulled = false; mesh.layers.enable(1); mesh.renderOrder = 1; into.add(mesh); junk.push(g, m);

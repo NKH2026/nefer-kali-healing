@@ -4,15 +4,15 @@ import type PageScene from './pageScene';
 import type { Tint } from './pageScene';
 import './site.css';
 
-/* Each page keeps the colour it is known for. First match wins. */
-const LOOK: [RegExp, Tint, boolean?][] = [
+/* Each page keeps the colour it is known for. First match wins. The last two: a vine down the whole page, and the ocean look. */
+const LOOK: [RegExp, Tint, boolean?, boolean?][] = [
   [/^\/about/, [[0.18, 0.14, 0.03], [0.02, 0.12, 0.07]], true],
   [/^\/support/, [[0.2, 0.08, 0.02], [0.19, 0.03, 0.04]], true],
   [/^\/community$/, [[0.02, 0.15, 0.1], [0.03, 0.07, 0.17]], true],
   [/^\/community/, [[0.02, 0.15, 0.1], [0.03, 0.07, 0.17]]],
   [/^\/wisdom/, [[0.07, 0.05, 0.2], [0.11, 0.03, 0.16]]],
   [/^\/(sky-watch|cosmic)/, [[0.02, 0.04, 0.13], [0.07, 0.03, 0.14]], true],
-  [/sea-moss/, [[0.01, 0.12, 0.16], [0.01, 0.06, 0.13]]],
+  [/sea-moss/, [[0.01, 0.12, 0.16], [0.01, 0.06, 0.13]], false, true],
   [/womb|rohini|bush-tea/, [[0.19, 0.05, 0.06], [0.14, 0.05, 0.03]]],
   [/dream|uatchet/, [[0.06, 0.05, 0.2], [0.03, 0.05, 0.13]]],
   [/gully|healing-guides/, [[0.05, 0.13, 0.05], [0.1, 0.08, 0.03]]],
@@ -29,8 +29,8 @@ export default function PageLayer() {
   path.current = pathname;
 
   const enter = () => {
-    const main = document.querySelector('main'), [, tint, long] = LOOK.find(([re]) => re.test(path.current))!;
-    if (main) scene.current?.enter(main, tint, !!long);
+    const main = document.querySelector('main'), [, tint, long, ocean] = LOOK.find(([re]) => re.test(path.current))!;
+    if (main) scene.current?.enter(main, tint, !!long, !!ocean);
   };
 
   useEffect(() => {

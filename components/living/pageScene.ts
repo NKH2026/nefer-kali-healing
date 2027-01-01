@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { Block, Stage, U, flowerGeometry, leafGeometry, lockup, noiseTexture, smooth } from '../quiz/scene';
+import { Block, Flora, Stage, U, flowerGeometry, leafGeometry, lockup, noiseTexture, smooth } from '../quiz/scene';
 import * as G from '../quiz/shaders';
 import { Emblem, EmblemKind, makeEmblem } from './emblems';
+import { SEA_SKY, seaFlora } from './sea';
 import { edgeRoute, plant } from './vine';
 
 export type Tint = [number[], number[]];
@@ -13,9 +14,9 @@ const D = 1400;
  * and leaves the still sky in place, so long reads and shopping cost nothing.
  */
 export default class PageScene implements Stage {
-  quad = new THREE.PlaneGeometry(1, 1); leaf = leafGeometry(); flower = flowerGeometry(); shared: U;
+  quad = new THREE.PlaneGeometry(1, 1); leaf = leafGeometry(); flower = flowerGeometry(); shared: U; flora: Flora | null = null;
   private r: THREE.WebGLRenderer; private cam = new THREE.PerspectiveCamera(40, 1, 200, 3000); private scene = new THREE.Scene();
-  private mask = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); private sky: THREE.ShaderMaterial; private skyMesh: THREE.Mesh;
+  private mask = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); private sky: THREE.ShaderMaterial; private sea: { flora: Flora; sky: THREE.ShaderMaterial } | null = null; private skyMesh: THREE.Mesh;
   private heads: { el: HTMLElement; text: string; block: Block; width: number; left: boolean }[] = [];
   private emblem: { el: HTMLElement; it: Emblem; born: number } | null = null;
   private vine = new THREE.Group(); private uproot = () => {}; private grow = { value: 0 }; private unit = 1; private vineEnd = 0; private long = false;
@@ -41,7 +42,9 @@ export default class PageScene implements Stage {
   private now() { return performance.now() / 1000 - this.start; }
 
   /** Move to a page: clear the last one and let this one's title and vine arrive. */
-  enter(main: HTMLElement, tint: Tint, long: boolean) {
+  enter(main: HTMLElement, tint: Tint, long: boolean, ocean = false) {
+    if (ocean) this.sea ??= { flora: seaFlora(), sky: new THREE.ShaderMaterial({ vertexShader: G.SKY_VERT, fragmentShader: SEA_SKY, uniforms: this.shared, depthTest: false, depthWrite: false }) };
+    this.flora = ocean ? this.sea!.flora : null; this.skyMesh.material = ocean ? this.sea!.sky : this.sky;
     this.grown.disconnect(); this.main = main; this.tint = tint; this.long = long; this.tintAge = this.born = this.now(); this.rested = false;
     this.clear(); this.uproot(); this.uproot = () => {}; this.vineEnd = 0; this.grow.value = 0; this.sync(); this.grown.observe(main); this.route();
   }
@@ -122,6 +125,6 @@ export default class PageScene implements Stage {
   dispose() {
     cancelAnimationFrame(this.raf); clearTimeout(this.timer); this.sleep();
     window.removeEventListener('resize', this.resize); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('path-quiz-state', this.onQuiz);
-    [this.sky, this.skyMesh.geometry, this.quad, this.leaf, this.flower, this.mask, this.shared.uNoise.value].forEach(j => j.dispose()); this.r.dispose();
+    [...(this.sea ? [this.sea.sky, this.sea.flora.leaf, this.sea.flora.flower] : []), this.sky, this.skyMesh.geometry, this.quad, this.leaf, this.flower, this.mask, this.shared.uNoise.value].forEach(j => j.dispose()); this.r.dispose();
   }
 }

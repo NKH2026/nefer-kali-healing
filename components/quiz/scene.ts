@@ -9,8 +9,11 @@ const LINE = 0.9;
 // Two-stop backgrounds taken from the homepage sections: night, then olive, oxblood, forest and indigo.
 const TINTS: [number[], number[]][] = [[[0, 0, 0], [0.012, 0.01, 0.004]], [[0.2, 0.15, 0.03], [0.02, 0.13, 0.09]], [[0.2, 0.1, 0.02], [0.2, 0.03, 0.04]], [[0.02, 0.15, 0.1], [0.03, 0.07, 0.18]], [[0.03, 0.12, 0.05], [0.08, 0.07, 0.06]], [[0.06, 0.05, 0.2], [0.12, 0.03, 0.17]], [[0.17, 0.13, 0.03], [0.05, 0.09, 0.04]]];
 export type U = Record<string, THREE.IUniform>;
+/** What grows around the letters. A page can bring its own; garden vines are the usual. */
+export type Flora = { leaf: THREE.BufferGeometry; flower: THREE.BufferGeometry; face?: string; stemVert: string; stemFrag: string; leafVert: string; leafFrag: string; flowerVert: string; flowerFrag: string };
+export const garden = (s: Stage): Flora => s.flora ?? { leaf: s.leaf, flower: s.flower, stemVert: G.STEM_VERT, stemFrag: G.STEM_FRAG, leafVert: G.LEAF_VERT, leafFrag: G.LEAF_FRAG, flowerVert: G.FLOWER_VERT, flowerFrag: G.FLOWER_FRAG };
 /** What a block of living letters needs from the scene that hosts it. */
-export interface Stage { quad: THREE.BufferGeometry; leaf: THREE.BufferGeometry; flower: THREE.BufferGeometry; shared: U; kick(m: THREE.Object3D, now: number): number }
+export interface Stage { quad: THREE.BufferGeometry; leaf: THREE.BufferGeometry; flower: THREE.BufferGeometry; shared: U; flora?: Flora | null; kick(m: THREE.Object3D, now: number): number }
 type Rect = { left: number; top: number; width: number; height: number };
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -39,7 +42,7 @@ export function lockup(text: string, w: number, h: number, cap = 150) {
   return best!;
 }
 
-function sheet(nu: number, nv: number, f: (u: number, v: number) => [number, number, number]) {
+export function sheet(nu: number, nv: number, f: (u: number, v: number) => [number, number, number]) {
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = (j / nv) * 2 - 1; pos.push(...f(u, v)); uv.push(u, v); }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -120,7 +123,7 @@ export class Block {
           const mat = new THREE.ShaderMaterial({ vertexShader: G.LETTER_VERT, fragmentShader: frag, transparent: true, uniforms: { ...s.shared, ...u } });
           const q = new THREE.Mesh(s.quad, mat); q.scale.setScalar(em * CELL); q.renderOrder = order; q.frustumCulled = false; mesh.add(q); this.junk.push(mat);
         };
-        mk(G.BLOCK_FRAG, 10); mk(G.FACE_FRAG, 20);
+        mk(G.BLOCK_FRAG, 10); mk(s.flora?.face ?? G.FACE_FRAG, 20);
         this.group.add(mesh);
         this.letters.push({ mesh, x: px, y: mid + wave * em * 0.02, em, rot: Math.cos(k * Math.PI * 2 + li * 1.9) * 0.02, delay: n * 0.05, u, seed: n });
         n++;
@@ -171,9 +174,10 @@ export class Block {
       const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.layers.enable(1); m.renderOrder = 1; this.group.add(m); this.junk.push(g, mat);
     };
     const merged = mergeGeometries(stems)!; stems.forEach(g => g.dispose());
-    put(merged, G.STEM_VERT, G.STEM_FRAG);
-    put(instanced(s.leaf, leaves, rnd), G.LEAF_VERT, G.LEAF_FRAG);
-    if (flowers.length) put(instanced(s.flower, flowers, rnd), G.FLOWER_VERT, G.FLOWER_FRAG);
+    const f = garden(s);
+    put(merged, f.stemVert, f.stemFrag);
+    put(instanced(f.leaf, leaves, rnd), f.leafVert, f.leafFrag);
+    if (flowers.length) put(instanced(f.flower, flowers, rnd), f.flowerVert, f.flowerFrag);
   }
 
   /** A garland that orbits the sun, passing in front of it and behind it. */
