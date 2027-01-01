@@ -1,12 +1,9 @@
 // Send Review Request Email Edge Function
-// Queries orders that are due for review request emails (21 days after purchase)
-// and sends them a branded email with a link to leave a review
-// 
-// Can be triggered by:
-// 1. Supabase pg_cron scheduled job
-// 2. Manual call from admin dashboard
+// Asks for a review 21 days after an order, once the order is marked delivered.
+// Only the daily database job can run this. It proves who it is with a key that is made and
+// kept in the database vault (see the turn_on_review_emails migration), so nobody has to copy it.
 //
-// Deploy: supabase functions deploy send-review-email
+// Deploy: supabase functions deploy send-review-email --no-verify-jwt
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -26,9 +23,15 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-function getReviewRequestEmail(order: any, orderItems: any[]) {
-  const productNames = orderItems.map((item: any) => item.product_title).join(', ');
-  const reviewUrl = `${SITE_URL}/offerings`;
+const escape = (text: string) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+/** One entry per product, even if two sizes of it were bought. */
+function getReviewRequestEmail(order: any, products: { title: string; slug: string }[]) {
+  // "St. John's Bush | Blood Bush Tea | Justicia Secunda" reads better as "St. John's Bush" in a sentence.
+  const names = products.map((p) => escape(p.title.split(' | ')[0]));
+  const productNames = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  const buttons = products.map((p, i) => `
+              <a href="${SITE_URL}/offerings/${encodeURIComponent(p.slug)}#reviews" style="display: inline-block; margin: 0 0 14px; background: #D4AF37; color: #000; padding: 18px 40px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 15px;">${products.length > 1 ? `Review ${names[i]}` : 'Leave a Review'}</a><br>`).join('');
 
   return `
 <!DOCTYPE html>
@@ -47,10 +50,10 @@ function getReviewRequestEmail(order: any, orderItems: any[]) {
           </tr>
           <tr>
             <td style="padding: 40px;">
-              <h2 style="color: #D4AF37; margin: 0 0 15px; font-size: 24px;">Peace and Blessings ${order.customer_name}!</h2>
+              <h2 style="color: #D4AF37; margin: 0 0 15px; font-size: 24px;">Peace and Blessings, ${escape(order.customer_name)}!</h2>
               <p style="color: #ccc; margin: 0 0 20px; line-height: 1.6;">
-                It's been a few weeks since your order arrived, and we hope you've been enjoying your purchase! 
-                Your experience matters deeply to us and helps other seekers on their healing journey.
+                Thank you for your order. We hope you've been enjoying it!
+                Your experience matters deeply to us, and an honest review helps others choose.
               </p>
               <p style="color: #ccc; margin: 0 0 20px; line-height: 1.6;">
                 Would you take a moment to share your thoughts about <strong style="color: #D4AF37;">${productNames}</strong>?
@@ -72,13 +75,13 @@ function getReviewRequestEmail(order: any, orderItems: any[]) {
           </tr>
           <tr>
             <td style="padding: 30px 40px; text-align: center;">
-              <a href="${reviewUrl}" style="display: inline-block; background: #D4AF37; color: #000; padding: 18px 50px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Leave a Review</a>
+              ${buttons}
             </td>
           </tr>
           <tr>
             <td style="padding: 0 40px 30px;">
               <p style="color: #777; margin: 0; font-size: 13px; text-align: center; font-style: italic;">
-                Your review helps us grow and helps others discover the healing power of nature. 🌿
+                Your review helps us grow and helps others choose what's right for them. 🌿
               </p>
             </td>
           </tr>
@@ -119,6 +122,14 @@ serve(async (req) => {
   try {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    const { data: allowed } = await supabase.rpc('is_review_job', { p_key: req.headers.get('x-job-key') ?? '' });
+    if (allowed !== true) {
+      return new Response(
+        JSON.stringify({ error: 'Not allowed' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Find orders due for review emails
     const now = new Date().toISOString();
     const { data: orders, error: ordersError } = await supabase
@@ -128,6 +139,7 @@ serve(async (req) => {
       .lte('review_email_send_at', now)
       .not('review_email_send_at', 'is', null)
       .eq('payment_status', 'paid')
+      .eq('status', 'delivered') // nobody is asked about something they have not received
       .limit(10); // Process in batches of 10
 
     if (ordersError) {
@@ -153,13 +165,17 @@ serve(async (req) => {
         // Fetch order items
         const { data: orderItems } = await supabase
           .from('order_items')
-          .select('*')
+          .select('product:products(title, slug, status, published)')
           .eq('order_id', order.id);
 
-        if (!orderItems || orderItems.length === 0) continue;
+        // Only products that still have a page to leave a review on.
+        const products = new Map<string, { title: string; slug: string }>();
+        for (const { product } of (orderItems || []) as any[]) {
+          if (product?.published && product.status === 'active') products.set(product.slug, product);
+        }
+        if (products.size === 0) continue;
 
-        // Skip orders with only digital items for review (or include them — up to you)
-        const emailHTML = getReviewRequestEmail(order, orderItems);
+        const emailHTML = getReviewRequestEmail(order, [...products.values()]);
 
         // Send via EmailJS
         const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {

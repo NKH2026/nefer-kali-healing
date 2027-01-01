@@ -274,6 +274,13 @@ const ProductDetail = () => {
         return `$${basePrice.toFixed(2)}`;
     };
 
+    // Links in review emails end in #reviews. The section exists only once the product has loaded.
+    useEffect(() => {
+        if (!product || window.location.hash !== '#reviews') return;
+        const t = setTimeout(() => document.getElementById('reviews')?.scrollIntoView(), 600);
+        return () => clearTimeout(t);
+    }, [product?.id]);
+
     // The same rule checkout uses, so nobody can fill a cart with something it will refuse.
     const soldOut = !!product && (!!product.is_sold_out || (!product.allow_backorders && !product.is_preorder && (
         selectedVariant ? !(selectedVariant.inventory_quantity > 0)
@@ -700,7 +707,7 @@ const ProductDetail = () => {
 
                     {/* Reviews Section - Full Width */}
                     {product && (
-                        <div className="mt-24">
+                        <div className="mt-24 scroll-mt-28" id="reviews">
                             <ReviewDisplay productId={product.id} mode="product" textColor="cream" />
                         </div>
                     )}
