@@ -1,6 +1,6 @@
 
 import React, { useLayoutEffect, useEffect, useRef, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { PRODUCTS } from '../constants';
 import { Star, Filter, ChevronDown, ShoppingBag, Plus } from 'lucide-react';
@@ -13,7 +13,11 @@ const Shop: React.FC = () => {
     const containerRef = useRef<HTMLDivElement>(null);
     const filterRef = useRef<HTMLDivElement>(null);
     const [filterOpen, setFilterOpen] = useState(false);
-    const [selectedCategory, setSelectedCategory] = useState('');
+    // A link can open the shop on one kind of product, for example /offerings?category=Sea%20Moss
+    const [params] = useSearchParams();
+    const asked = params.get('category') || '';
+    const [selectedCategory, setSelectedCategory] = useState(asked);
+    useEffect(() => setSelectedCategory(asked), [asked]);
     const [priceSort, setPriceSort] = useState<'none' | 'low-high' | 'high-low'>('none');
 
     const [products, setProducts] = useState<any[]>([]);

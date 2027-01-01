@@ -15,10 +15,10 @@ type Post = { id: string; title: string; category: string; slug: string };
 
 const SEEKING = [
   ['My cycle', 'A planner for tracking your rhythm', '/offerings/womb_wellness_journal'],
-  ['Rest and ritual', 'Reflections to slow down with', '/wisdom'],
+  ['Rest and ritual', 'Plant guides from our library', '/healing-guides'],
   ['Daily nourishment', 'Getting to know sea moss', '/guides/sea-moss'],
   ['Spiritual study', 'The planets and lunar mansions', '/sky-watch'],
-  ['Learning herbs', 'Plant guides from our library', '/healing-guides'],
+  ['Read our blogs', 'Articles on herbs and spirit', '/wisdom'],
 ];
 
 const PHASES = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
