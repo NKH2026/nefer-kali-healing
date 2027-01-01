@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
 import Compare from './pages/Compare';
+import SeaMoss from './pages/SeaMoss';
 import Support from './pages/Support';
 import Community from './pages/Community';
 import EventDetail from './pages/EventDetail';
@@ -115,6 +116,7 @@ const App: React.FC = () => {
               <Route path="/about" element={<About />} />
               <Route path="/offerings" element={<Shop />} />
               <Route path="/offerings/:slug" element={<ProductDetail />} />
+              <Route path="/sea-moss" element={<SeaMoss />} />
               <Route path="/compare" element={<Compare />} />
               <Route path="/support" element={<Support />} />
               <Route path="/community" element={<Community />} />

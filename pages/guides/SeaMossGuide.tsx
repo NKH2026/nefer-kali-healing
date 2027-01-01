@@ -145,11 +145,11 @@ export default function SeaMossGuide() {
                         {/* CTA Buttons */}
                         <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
                             <Link
-                                to="/offerings?category=Sea%20Moss"
+                                to="/sea-moss"
                                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#D4AF37] hover:bg-[#b5952f] text-black rounded-xl font-bold uppercase tracking-widest transition-all duration-300 shadow-lg shadow-yellow-900/20 hover:scale-105"
                             >
                                 <ShoppingBag className="w-5 h-5" />
-                                Shop All Sea Moss
+                                Shop Sea Moss
                             </Link>
                             <a
                                 href="/guides/sea-moss-guide.pdf"

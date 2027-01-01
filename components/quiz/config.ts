@@ -16,9 +16,9 @@ export type Blog = { slug: string; title: string; image: string; excerpt: string
 /** Who a blog is suggested to. `everyone` also shows it to people the safety question holds products back from. */
 export type BlogPick = { intents: string[]; everyone: boolean };
 export type Item = {
-  slug: string; name: string; title: string; image: string; price: number; from: boolean; inStock: boolean; digital: boolean;
+  id: string; left: number; slug: string; name: string; title: string; image: string; price: number; from: boolean; inStock: boolean; digital: boolean;
   ingredients: string; warnings: string; use: string; category: string; order: number;
-  sizes: { name: string; price: number; inStock: boolean }[];
+  sizes: { id: string; left: number; name: string; price: number; inStock: boolean }[];
 };
 export type Answers = Record<string, string>;
 
@@ -105,7 +105,7 @@ export async function loadConfig(): Promise<QuizConfig> {
 export async function loadItems(): Promise<Item[]> {
   const [p, v] = await Promise.all([
     supabase.from('products').select('id,slug,title,category,price,featured_image_url,ingredients,warnings,usage_instructions,is_digital,is_sold_out,has_variants,track_inventory,allow_backorders,inventory_quantity,sort_order').eq('status', 'active').eq('published', true),
-    supabase.from('product_variants').select('product_id,option1,option2,price,inventory_quantity').order('sort_order'),
+    supabase.from('product_variants').select('id,product_id,option1,option2,price,inventory_quantity').order('sort_order'),
   ]);
   if (p.error || v.error) throw p.error || v.error;
   return (p.data as any[]).map(x => {
@@ -113,11 +113,11 @@ export async function loadItems(): Promise<Item[]> {
     const left = sizes.filter(s => s.inventory_quantity > 0);
     const prices = (left.length ? left : sizes).map(s => Number(s.price));
     return {
-      slug: x.slug, title: x.title, name: x.title.split(/\s[|–-]\s|\s-(?=\S)/)[0].trim(), image: x.featured_image_url || '', category: x.category || '',
+      id: x.id, left: x.inventory_quantity ?? 0, slug: x.slug, title: x.title, name: x.title.split(/\s[|–-]\s|\s-(?=\S)/)[0].trim(), image: x.featured_image_url || '', category: x.category || '',
       price: prices.length ? Math.min(...prices) : Number(x.price), from: new Set(prices).size > 1, digital: !!x.is_digital,
       inStock: !x.is_sold_out && (sizes.length ? left.length > 0 : !x.track_inventory || x.allow_backorders || x.inventory_quantity > 0),
       ingredients: text(x.ingredients), warnings: text(x.warnings), use: text(x.usage_instructions), order: x.sort_order ?? 999,
-      sizes: sizes.map(s => ({ name: [s.option1, s.option2].filter(Boolean).join(', '), price: Number(s.price) || Number(x.price), inStock: s.inventory_quantity > 0 })),
+      sizes: sizes.map(s => ({ id: s.id, left: s.inventory_quantity, name: [s.option1, s.option2].filter(Boolean).join(', '), price: Number(s.price) || Number(x.price), inStock: s.inventory_quantity > 0 })),
     };
   }).sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 }
