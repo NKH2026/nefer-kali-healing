@@ -1,6 +1,11 @@
 {
     "redirects": [
         {
+            "source": "/cosmic-deep-dive",
+            "destination": "/living-sky",
+            "permanent": false
+        },
+        {
             "source": "/guides/balance-tincture.pdf",
             "destination": "/guides/balance-tincture",
             "permanent": false

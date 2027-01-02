@@ -24,13 +24,15 @@ function change(test, ms, step, most) {
   }
   return null;
 }
+/** The sign where each graha is strongest, then weakest, in Jyotish. */
+const DIGNITY = { sun: [0, 6], moon: [1, 7], mars: [9, 3], mercury: [5, 11], jupiter: [3, 9], venus: [11, 5], saturn: [6, 0], rahu: [1, 7], ketu: [7, 1] };
 /** What she needs to know about one graha at one moment. */
 export function report(key, ms) {
   const lon = longitude(key, ms), node = key === 'rahu' || key === 'ketu', lights = key === 'sun' || key === 'moon';
   const back = node || speed(key, ms) < 0, pace = { moon: DAY / 12, mercury: DAY / 2, venus: DAY / 2, sun: DAY }[key] || DAY * 2;
   const entersAt = change(t => signOf(longitude(key, t)), ms, pace, DAY * 1100);
   return {
-    lon, sign: SIGNS[signOf(lon)], mansion: MANSIONS[mansionOf(lon)], back, node,
+    lon, degree: Math.floor(lon % 30), dignity: ['exalted', 'debilitated'][DIGNITY[key].indexOf(signOf(lon))], sign: SIGNS[signOf(lon)], mansion: MANSIONS[mansionOf(lon)], back, node,
     turnsAt: node || lights ? null : change(t => speed(key, t) < 0, ms, DAY, DAY * 800),
     entersAt, enters: entersAt && SIGNS[signOf(longitude(key, entersAt + 36e5))],
   };

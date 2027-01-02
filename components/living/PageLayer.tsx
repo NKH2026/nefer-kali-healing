@@ -20,8 +20,8 @@ const LOOK: [RegExp, Tint, boolean?, boolean?][] = [
   [/./, [[0.13, 0.1, 0.03], [0.03, 0.08, 0.05]]],
 ];
 
-/** Pages with a look of their own: the homepage, the womb ritual and the admin area. */
-const own = (p: string) => p === '/' || p.startsWith('/womb-ritual') || p.startsWith('/admin');
+/** Pages with a look of their own: the homepage, the womb ritual, the living sky and the admin area. */
+const own = (p: string) => p === '/' || p.startsWith('/womb-ritual') || p.startsWith('/living-sky') || p.startsWith('/admin');
 
 /** Backdrop for every other public page. */
 export default function PageLayer() {
@@ -38,9 +38,9 @@ export default function PageLayer() {
   };
 
   useEffect(() => {
-    if (off) { scene.current?.sleep(); return; }
     // On inner pages the sun is already resting in the bar.
-    const dock = document.getElementById('nav-sun-dock'); if (dock) dock.style.opacity = '1';
+    const dock = document.getElementById('nav-sun-dock'); if (dock && pathname !== '/') dock.style.opacity = '1';
+    if (off) { scene.current?.sleep(); return; }
     if (scene.current) enter();
     else if (!loading.current) {
       loading.current = true;

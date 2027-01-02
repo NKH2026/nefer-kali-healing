@@ -23,7 +23,7 @@ function slice(a0, a1, r0, r1, n) {
 export class Sky {
   /** S is the page's state: { ms, focus, held }. onPlace gets the screen place of each graha every frame. */
   constructor(canvas, S, onPlace, still) {
-    this.S = S; this.onPlace = onPlace; this.still = still; this.canvas = canvas;
+    this.S = S; this.onPlace = onPlace; this.still = still; this.canvas = canvas; this.top = parseFloat(getComputedStyle(canvas).getPropertyValue('--top')) || 0;
     const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     R.outputColorSpace = THREE.LinearSRGBColorSpace; R.autoClear = false;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(36, 1, .02, 200); this.wheel = new THREE.Group(); this.scene.add(this.wheel);
@@ -60,7 +60,8 @@ export class Sky {
     for (const k of KEYS) this.lon[k] = longitude(k, S.ms);
     this.spin = this.aim = -90 - this.lon.sun + 200; this.wake(); if (still) this.draw(performance.now());
   }
-  size() { const b = this.canvas.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); this.W = b.width; this.H = b.height; this.R.setPixelRatio(d); this.dpr.value = d; this.R.setSize(b.width, b.height, false); }
+  size() { const b = this.canvas.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); this.W = b.width; this.H = b.height; const q = s => this.canvas.parentElement.querySelector(s).getBoundingClientRect(); this.free = [q('header').bottom - b.top, q('.time').top - b.top]; // what the words leave open on a phone
+    this.R.setPixelRatio(d); this.dpr.value = d; this.R.setSize(b.width, b.height, false); }
   wake() { const go = this.seen && !document.hidden && !this.still && !this.gone; if (go && !this.run) { this.run = true; this.last = performance.now(); requestAnimationFrame(t => this.tick(t)); } else if (!go) this.run = false; }
   tick(t) { if (!this.run) return; this.draw(t); requestAnimationFrame(n => this.tick(n)); }
   refresh() { this.still && this.draw(performance.now()); }
@@ -79,16 +80,16 @@ export class Sky {
     this.wheel.rotation.y = this.spin * RAD;
     const e = smooth(this.k), f = this.shown ? this.bodies[this.shown] : null;
     // ---- camera: above the whole wheel, or beside one graha with its sign behind it
-    const fov = 36 * RAD, tilt = wide ? .98 : 1.3, room = wide ? Math.min(this.W * .55, this.H * 1.06) : this.W * .985, far = (OUT * 2) / (2 * Math.tan(fov / 2) * (room / this.H)) * (wide ? 1.02 : 1.0);
+    const fov = 36 * RAD, tilt = wide ? .98 : 1.3, tall = Math.max(200, this.free[1] - this.free[0] + 6), room = wide ? Math.min(this.W * .55, this.H * 1.06) : Math.min(this.W * .985, tall / .95), far = (OUT * 2) / (2 * Math.tan(fov / 2) * (room / this.H)) * (wide ? 1.02 : 1.0);
     const sway = this.still ? 0 : 1, yaw = this.p.x * .06 * sway + Math.sin(T * .11) * .025 * sway, el = tilt + this.p.y * .04 * sway + Math.sin(T * .17) * .012 * sway, rise = this.still ? 0 : (1 - smooth(this.born / 3.4)) * .38;
     const home = V[0].set(Math.sin(yaw) * Math.cos(el - rise), Math.sin(el - rise), Math.cos(yaw) * Math.cos(el - rise)).multiplyScalar(far * (1 - rise * .5)), target = V[1].set(0, 0, 0);
-    let cx = this.W * (wide ? .31 : .5), cy = this.H * (wide ? .49 : .475);
+    let cx = this.W * (wide ? .31 : .5), cy = wide ? this.H * .5 : (this.free[0] + this.free[1]) / 2; this.mid = { x: cx, y: cy };
     if (f) {
       const p = this.at(f.k, this.fp ||= new THREE.Vector3()), goal = V[2].copy(p); if (!this.fs || this.k < .02) this.fs = goal.clone(); this.fs.lerp(goal, E(3.2)); this.fz = this.fz == null || this.k < .02 ? f.g.size : lerp(this.fz, f.g.size, E(3));
       const s = this.fz * (f.k === 'saturn' ? 1.5 : 1), px = wide ? Math.min(this.W * .17, this.H * .25) : Math.min(this.W * .25, this.H * .135), dist = s / Math.tan(fov / 2) * (this.H / 2) / px;
       const out = V[3].copy(this.fs).setY(0).normalize(), side = V[4].set(-out.z, 0, out.x), drift = Math.sin(T * .13) * .1 * sway;
       const near = V[5].copy(this.fs).addScaledVector(out, -dist * .87).addScaledVector(side, dist * (.16 + drift + this.p.x * .08)); near.y += dist * (.42 + this.p.y * .05 * sway);
-      home.lerp(near, e); target.lerp(this.fs, e); cx = lerp(cx, this.W * (wide ? .33 : .5), e); cy = lerp(cy, this.H * (wide ? .48 : .265), e);
+      home.lerp(near, e); target.lerp(this.fs, e); cx = lerp(cx, this.W * (wide ? .33 : .5), e); cy = lerp(cy, wide ? this.H * .5 : this.H * .2 + 26 + this.top * .42, e);
     }
     this.cam.aspect = this.W / this.H; this.cam.position.copy(home); this.cam.lookAt(target); this.cam.setViewOffset(this.W, this.H, this.W / 2 - cx, this.H / 2 - cy, this.W, this.H); this.cam.updateMatrixWorld();
     // ---- the nine

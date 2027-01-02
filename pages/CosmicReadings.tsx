@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { calculateCosmicData, CosmicData } from '../utils/astrology';
+import { Link } from 'react-router-dom';
 import { Moon, Sun, Star, ArrowRight, Calendar } from 'lucide-react';
 
 const CosmicReadings: React.FC = () => {
@@ -164,13 +165,13 @@ const CosmicReadings: React.FC = () => {
                     <div className="absolute inset-0 bg-[url('/assets/noise.png')] opacity-20 pointer-events-none" />
 
                     <Star size={48} className="text-[#D4AF37] mx-auto mb-6 animate-pulse" />
-                    <h2 className="text-4xl font-display mb-4">Deep Cosmic Dive</h2>
+                    <h2 className="text-4xl font-display mb-4">The Living Sky</h2>
                     <p className="text-lg text-white/60 max-w-2xl mx-auto mb-8 leading-relaxed">
-                        Explore the current positions of all planets, retrograde movements, and the axis of destiny (Rahu & Ketu).
+                        Touch the nine planets where they stand right now, turn the sky with your finger, and travel through time.
                     </p>
-                    <a href="/cosmic-deep-dive" className="inline-block px-8 py-3 bg-[#D4AF37] text-black font-display uppercase tracking-widest rounded-full hover:bg-white transition-colors">
-                        View Planetary Alignments
-                    </a>
+                    <Link to="/living-sky" className="inline-block px-8 py-3 bg-[#D4AF37] text-black font-display uppercase tracking-widest rounded-full hover:bg-white transition-colors">
+                        Open the living sky
+                    </Link>
                 </div>
             </div>
         </div>

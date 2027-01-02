@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from './components/Navbar';
@@ -16,7 +16,6 @@ import About from './pages/About';
 import Wisdom from './pages/Wisdom';
 import BlogPost from './pages/BlogPost';
 import CosmicReadings from './pages/CosmicReadings';
-import CosmicDeepDive from './pages/CosmicDeepDive';
 import OrderConfirmation from './pages/OrderConfirmation';
 import HealingGuides from './pages/HealingGuides';
 import SeaMossGuide from './pages/guides/SeaMossGuide';
@@ -54,6 +53,7 @@ import AdminDrafts from './pages/admin/Drafts';
 import AdminLayout from './components/admin/AdminLayout';
 // Loaded only when an administrator opens it: the 3D world stays out of everyone else's download.
 const JyotishaLoka = React.lazy(() => import('./pages/JyotishaLoka'));
+const LivingSky = React.lazy(() => import('./pages/LivingSky'));
 const WombRitual = React.lazy(() => import('./pages/WombRitual'));
 import ProtectedRoute from './components/admin/ProtectedRoute';
 
@@ -78,7 +78,7 @@ const PathQuizLauncher = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   // Stay out of the admin area, and clear of the buy buttons on product pages.
-  if (/^\/(admin|order-confirmation|womb-ritual|offerings\/.)/.test(pathname)) return null;
+  if (/^\/(admin|order-confirmation|womb-ritual|living-sky|offerings\/.)/.test(pathname)) return null;
   return <QuizBoundary><PathQuiz onNavigate={navigate} home={pathname === '/'} path={pathname} /></QuizBoundary>;
 };
 
@@ -126,7 +126,8 @@ const App: React.FC = () => {
               <Route path="/wisdom" element={<Wisdom />} />
               <Route path="/wisdom/:slug" element={<BlogPost />} />
               <Route path="/sky-watch" element={<CosmicReadings />} />
-              <Route path="/cosmic-deep-dive" element={<CosmicDeepDive />} />
+              <Route path="/living-sky" element={<React.Suspense fallback={<div style={{ minHeight: '100vh', background: '#04050d' }} />}><LivingSky /></React.Suspense>} />
+              <Route path="/cosmic-deep-dive" element={<Navigate to="/living-sky" replace />} />
               <Route path="/order-confirmation" element={<OrderConfirmation />} />
               <Route path="/healing-guides" element={<HealingGuides />} />
               <Route path="/guides/sea-moss" element={<SeaMossGuide />} />

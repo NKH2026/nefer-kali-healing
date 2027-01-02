@@ -12,8 +12,8 @@ const SHELL = `<section class="stage" aria-label="The sky of the nine grahas"><c
 <header><h1>The Living Sky</h1><p class="sub"></p></header>
 <div class="tags">${KEYS.map(k => `<button class="tag" data-k="${k}" style="--c:${GRAHAS[k].color}">${GRAHAS[k].name.replace('The ', '')}<i hidden>${ICON.back}</i></button>`).join('')}<span class="here">You</span></div>
 <div class="time"><div class="when"><p class="date"></p><button data-do="now">Back to now</button></div><input type="range" min="-365" max="365" step=".25" value="0" aria-label="Move through time, in days from now"><div class="acts"><button data-do="year"></button><button data-do="music"></button></div></div>
-<div class="card" hidden><div class="in"></div><div class="nav"><button data-do="prev"></button><button data-do="next"></button></div></div><button class="all" data-do="all" hidden>Whole sky</button></section>
-<p class="about">These are the star signs of Jyotish, measured from the stars themselves. Your Western sign is measured from the seasons, so it is often one sign later. A turning arrow means a planet is retrograde. The circles show order, not true distance.</p>`;
+<div class="card" hidden><div class="in"></div><div class="nav"><button data-do="prev"></button><button data-do="all">Whole sky</button><button data-do="next"></button></div></div></section>
+<p class="about">These are the star signs of Jyotish, measured from the stars themselves. Your Western sign is measured from the seasons, so it is often one sign later. A turning arrow means a planet is retrograde. The circles show order, not true distance.<button data-do="watch">Tithi and moon dates</button></p>`;
 
 /** opts.at: open the sky at another moment, for testing. */
 export function mount(root, go, { at = null } = {}) {
@@ -27,12 +27,12 @@ export function mount(root, go, { at = null } = {}) {
   function words() {
     const k = S.focus, g = GRAHAS[k], r = report(k, S.ms), i = KEYS.indexOf(k), name = j => GRAHAS[KEYS[(j + 9) % 9]].name;
     const moves = r.node ? 'Always backward' : r.back ? `Retrograde${r.turnsAt ? ` until ${day(r.turnsAt)}` : ''}` : r.turnsAt ? `Forward until ${day(r.turnsAt)}` : 'Always forward';
-    $('.in').innerHTML = `<h2 tabindex="-1">${g.name}</h2><p class="san">${g.san}${g.day ? `, honored on ${g.day}s` : ''}</p><p class="where">In ${r.sign}<span>in the mansion of ${r.mansion[0]}, “${r.mansion[1]}”</span></p>
-<p class="line">${g.line}</p><p class="text">${g.text}</p><dl><div><dt>Moving</dt><dd>${moves}</dd></div>${r.entersAt ? `<div><dt>Next</dt><dd>Enters ${r.enters} around ${day(r.entersAt)}</dd></div>` : ''}</dl>`;
+    $('.in').innerHTML = `<h2 tabindex="-1">${g.name}</h2><p class="san">${g.san}${g.day ? `, honored on ${g.day}s` : ''}</p><p class="where">${r.degree}° ${r.sign}${r.dignity ? `, ${r.dignity}` : ''}<span>in the mansion of ${r.mansion[0]}, “${r.mansion[1]}”</span></p>
+<p class="line">${g.line}</p><p class="text">${g.text}</p><dl><div><dt>Motion</dt><dd>${moves}</dd></div>${r.entersAt ? `<div><dt>Next sign</dt><dd>${r.enters} around ${day(r.entersAt)}</dd></div>` : ''}</dl>`;
     $('[data-do=prev]').textContent = name(i - 1); $('[data-do=next]').textContent = name(i + 1); card.style.setProperty('--c', g.color);
   }
   function paint() {
-    const now = Math.abs(off) < .2 && !year; $('.sub').textContent = now ? 'Where the nine grahas stand right now. Touch one.' : 'Where the nine grahas stand on this day. Touch one.';
+    const now = Math.abs(off) < .2 && !year; $('.sub').textContent = now ? 'The nine grahas, right now. Touch one.' : 'The nine grahas on this day. Touch one.';
     $('.date').textContent = date(S.ms); range.setAttribute('aria-valuetext', date(S.ms)); $('[data-do=now]').hidden = now; $('[data-do=year]').innerHTML = year ? `${ICON.stop}Stop` : `${ICON.play}Watch a year`; $('[data-do=music]').innerHTML = sound.on ? `${ICON.stop}Music` : `${ICON.play}Music`; $('[data-do=music]').setAttribute('aria-label', sound.on ? 'Stop the music' : 'Play the music');
     KEYS.forEach(k => { tags[k].el.lastElementChild.hidden = k === 'rahu' || k === 'ketu' || !tags[k].back; });
   }
@@ -40,7 +40,7 @@ export function mount(root, go, { at = null } = {}) {
   const moved = () => { S.ms = real() + off * DAY; range.value = off; if (Math.abs(S.ms - asked) > DAY / 2) motion(); paint(); sky?.refresh(); };
 
   // ---- going to a graha and back
-  function focus(k) { stopYear(); S.focus = k; S.hot = null; stage.classList.toggle('near', !!k); card.hidden = !k; $('.all').hidden = !k; if (k) { words(); card.scrollTop = 0; const c = $('.in'); c.getAnimations?.().forEach(a => a.cancel()); if (!still) c.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 350, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); $('.in h2').focus({ preventScroll: true }); sound.bowl(GRAHAS[k].hz, 0, .8); } sky?.refresh(); }
+  function focus(k) { stopYear(); S.focus = k; S.hot = null; stage.classList.toggle('near', !!k); card.hidden = !k; if (k) { words(); card.scrollTop = 0; const c = $('.in'); c.getAnimations?.().forEach(a => a.cancel()); if (!still) c.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 350, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); $('.in h2').focus({ preventScroll: true }); sound.bowl(GRAHAS[k].hz, 0, .8); } sky?.refresh(); }
   const walk = d => { if (S.focus) focus(KEYS[(KEYS.indexOf(S.focus) + d + 9) % 9]); };
   function stopYear() { if (year) { year = 0; cancelAnimationFrame(raf); paint(); } }
   function goYear() { if (year) return stopYear(); const from = Math.abs(off) > 364 ? 0 : off, n = performance.now(); year = 1; const f = t => { if (!year) return; off = Math.min(365, from + Math.max(0, t - n) / 1000 * 11); moved(); if (off >= 365) return stopYear(); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); paint(); }
@@ -68,7 +68,7 @@ export function mount(root, go, { at = null } = {}) {
   addEventListener('pointermove', ev => {
     const [x, y] = xy(ev); if (sky && ev.pointerType === 'mouse') { sky.p.x += (x / sky.W * 2 - 1 - sky.p.x) * .12; sky.p.y += (y / sky.H * 2 - 1 - sky.p.y) * .12; }
     if (!d) { if (ev.pointerType === 'mouse' && !S.focus && ev.target === cv) { const h = hit(x, y); if (h !== S.hot) { S.hot = h; cv.style.cursor = h ? 'pointer' : 'grab'; } } return; }
-    const e = sky && !S.focus && { x: stage.clientWidth * (sky.W > 860 ? .31 : .5), y: sky.H * (sky.W > 860 ? .49 : .475) }; d.far = Math.max(d.far, Math.hypot(x - d.x0, y - d.y0));
+    const e = sky && !S.focus && sky.mid; d.far = Math.max(d.far, Math.hypot(x - d.x0, y - d.y0));
     if (e && d.far > 6) { const a = Math.atan2(y - e.y, x - e.x), b = Math.atan2(d.y - e.y, d.x - e.x); let t = (b - a) * 180 / Math.PI; t = ((t + 540) % 360) - 180; S.push = Math.max(-14, Math.min(14, t)); sky.refresh(); } d.x = x; d.y = y;
   }, { signal, passive: true });
   const up = ev => { if (!d) return; const q = d; d = null; S.held = false; const [x, y] = xy(ev); if (ev.type === 'pointercancel') return; if (q.far < 8 && !S.focus) { const h = hit(x, y); if (h) focus(h); } else if (S.focus && Math.abs(x - q.x0) > 50) walk(x < q.x0 ? 1 : -1); };
@@ -77,7 +77,7 @@ export function mount(root, go, { at = null } = {}) {
   root.addEventListener('pointerover', ev => { const t = ev.target.closest?.('.tag'); if (t && ev.pointerType === 'mouse') S.hot = t.dataset.k; }); root.addEventListener('pointerout', ev => { if (ev.target.closest?.('.tag')) S.hot = null; }); root.addEventListener('focusin', ev => { if (ev.target.matches('.tag')) S.hot = ev.target.dataset.k; });
   root.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; if (b.dataset.k) return focus(b.dataset.k); const a = b.dataset.do;
-    if (a === 'prev') walk(-1); if (a === 'next') walk(1); if (a === 'all') { const k = S.focus; focus(null); tags[k].el.focus({ preventScroll: true }); S.hot = null; } if (a === 'year') goYear(); if (a === 'now') { stopYear(); const from = off, n = performance.now(); const f = t => { const q = Math.min(1, Math.max(0, t - n) / (still ? 1 : 1100)); off = from * (1 - q) ** 3; if (q === 1) off = 0; moved(); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); } if (a === 'music') { sound.on ? sound.stop() : sound.play(); paint(); }
+    if (a === 'watch') go('/sky-watch'); if (a === 'prev') walk(-1); if (a === 'next') walk(1); if (a === 'all') { const k = S.focus; focus(null); tags[k].el.focus({ preventScroll: true }); S.hot = null; } if (a === 'year') goYear(); if (a === 'now') { stopYear(); const from = off, n = performance.now(); const f = t => { const q = Math.min(1, Math.max(0, t - n) / (still ? 1 : 1100)); off = from * (1 - q) ** 3; if (q === 1) off = 0; moved(); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); } if (a === 'music') { sound.on ? sound.stop() : sound.play(); paint(); }
   });
   root.addEventListener('keydown', ev => { if (!S.focus) return; if (ev.key === 'ArrowRight') walk(1); if (ev.key === 'ArrowLeft') walk(-1); if (ev.key === 'Escape') focus(null); });
   range.addEventListener('input', () => { stopYear(); off = Math.abs(+range.value) < 4 ? 0 : +range.value; S.ms = real() + off * DAY; if (Math.abs(S.ms - asked) > DAY / 2) motion(); paint(); sky?.refresh(); });
