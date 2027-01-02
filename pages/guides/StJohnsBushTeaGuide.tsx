@@ -16,7 +16,7 @@ const stJohnsBushFAQs = [
     },
     {
         question: 'How do you prepare St Johns Bush Tea?',
-        answer: 'Use 2 tablespoons of the herb, steep in 1-2 cups of boiling water, simmer for 15-20 minutes, then strain and enhance with agave or lemon.'
+        answer: 'Use 1 tablespoon of the herb for each cup of hot water. Cover and steep for 15-30 minutes, then strain and enhance with agave or lemon.'
     },
     {
         question: 'When should you take St Johns Bush Tea?',
