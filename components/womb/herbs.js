@@ -7,7 +7,7 @@ sjb: { latin: 'Justicia secunda, also called Blood Bush', hook: 'The herb that t
   energy: [['Moving', 'Clearing', 'Changing'], 'We honor it with Ọya, who rules the winds, storms and change.', '#ff5a6e'],
   gifts: [['The womb', 'The monthly cycle'], 'Caribbean women have long turned to it for both.'],
   why: { sjb: ['The heart of our womb work', 'We take it from the luteal phase into the first days of bleeding, when the body gets ready to let go.'], plus: ['It leads this blend', 'It moves and clears, while blue vervain cools and raspberry leaf tones.'], bal: ['The womb herb of this blend', 'The other seven calm, steady and nourish around it.'] },
-  care: ['It is not St. John’s Wort', 'It has had little research in people'] },
+  care: ['It is not St. John’s Wort'] },
 porter: { latin: 'Stachytarpheta jamaicensis, also called blue porterweed', hook: 'The islands’ cooling tea',
   story: ['A bush tea from the elders', 'Caribbean islands know it as vervain or vervine. French speakers call it verveine bleue.'],
   home: ['St. Lucia', 'It grows along sunny Caribbean roadsides. Ours is harvested in St. Lucia.', [[13.9, -61, 4], [18, -72, 7], [18, -77, 4]]],
