@@ -44,7 +44,7 @@ const hetHerWombExtractFAQs = [
     },
     {
         question: 'When should you take Het Her Womb PLUS Extract?',
-        answer: 'Take after ovulation for 14-16 days, leading up to and throughout menstruation. Take 0.5-2 mL daily under the tongue or in room temperature water. Can be taken for 30 consecutive days once a year for a complete womb detox.'
+        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Take 0.5-2 mL daily under the tongue or in room temperature water. Can be taken for 30 consecutive days once a year for a complete womb detox.'
     },
     {
         question: 'Is St Johns Bush the same as St Johns Wort?',
@@ -320,8 +320,8 @@ export default function HetHerWombPlusExtractGuide() {
                                 When to Take Het Her Womb PLUS
                             </h2>
                             <p className="text-pink-200/70 mt-3 max-w-2xl mx-auto">
-                                Take after <span className="text-amber-300 font-semibold">Ovulation</span> for 14-16 days,
-                                leading up to and <span className="text-pink-300 font-semibold">throughout menstruation</span>.
+                                Start at the beginning of your <span className="text-amber-300 font-semibold">luteal phase</span>, after ovulation.
+                                Stop around <span className="text-amber-300 font-semibold">day 2 or 3</span> of your period. Every cycle is different, so these days are a guide.
                             </p>
                         </div>
 
@@ -349,7 +349,7 @@ export default function HetHerWombPlusExtractGuide() {
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-amber-400 flex-shrink-0">⚠️</span>
-                                        <span>Should <span className="text-amber-300 font-semibold">NOT</span> take longer than <span className="text-amber-300 font-semibold whitespace-nowrap">2 weeks</span> at a time</span>
+                                        <span>If your period is late, <span className="text-amber-300 font-semibold">stop and take a pregnancy test</span>. Do <span className="text-amber-300 font-semibold">NOT</span> use if you are or might be pregnant.</span>
                                     </li>
                                 </ul>
                             </div>

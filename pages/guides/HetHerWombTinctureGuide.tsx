@@ -48,7 +48,7 @@ const hetHerWombTinctureFAQs = [
     },
     {
         question: 'When should you take Het Her Womb Tincture?',
-        answer: 'Take after ovulation for 14-16 days, leading up to and throughout menstruation. Glycerin: 1-2 mL daily. Spirits: 0.5-1 mL daily. Can be taken for 30 days only once a year for a complete womb detox.'
+        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Glycerin: 1-2 mL daily. Spirits: 0.5-1 mL daily. Can be taken for 30 days only once a year for a complete womb detox.'
     }
 ];
 
@@ -332,8 +332,8 @@ export default function HetHerWombTinctureGuide() {
                             </div>
                             <h2 className="text-3xl font-bold text-red-200">When to Take Het Her Womb</h2>
                             <p className="text-rose-200/70 mt-3 max-w-2xl mx-auto">
-                                Take after <span className="text-red-300 font-semibold">Ovulation</span> for 14-16 days,
-                                leading up to and <span className="text-rose-300 font-semibold">throughout menstruation</span>.
+                                Start at the beginning of your <span className="text-red-300 font-semibold">luteal phase</span>, after ovulation.
+                                Stop around <span className="text-red-300 font-semibold">day 2 or 3</span> of your period. Every cycle is different, so these days are a guide.
                             </p>
                         </div>
 
@@ -357,7 +357,7 @@ export default function HetHerWombTinctureGuide() {
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-amber-400 flex-shrink-0">⚠️</span>
-                                        <span>Should <span className="text-amber-300 font-semibold">NOT</span> take longer than <span className="text-amber-300 font-semibold whitespace-nowrap">2 weeks</span> at a time</span>
+                                        <span>If your period is late, <span className="text-amber-300 font-semibold">stop and take a pregnancy test</span>. Do <span className="text-amber-300 font-semibold">NOT</span> use if you are or might be pregnant.</span>
                                     </li>
                                 </ul>
                             </div>

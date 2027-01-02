@@ -20,7 +20,7 @@ const stJohnsBushFAQs = [
     },
     {
         question: 'When should you take St Johns Bush Tea?',
-        answer: 'Begin consuming 2 weeks before your expected menstrual cycle. Take no longer than 2 weeks at a time. Can also be taken for pre-menopause and menopause symptoms.'
+        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Can also be taken for pre-menopause and menopause symptoms.'
     },
     {
         question: 'Is St Johns Bush the same as St Johns Wort?',
@@ -234,7 +234,8 @@ export default function StJohnsBushTeaGuide() {
                             </div>
                             <h2 className="text-3xl font-bold text-red-200">When to Take St John's Bush Tea</h2>
                             <p className="text-rose-200/70 mt-3 max-w-2xl mx-auto">
-                                Begin consuming <span className="text-red-300 font-semibold">2 weeks before</span> you expect your menstrual cycle to begin.
+                                Start at the beginning of your <span className="text-red-300 font-semibold">luteal phase</span>, after ovulation.
+                                Stop around <span className="text-red-300 font-semibold">day 2 or 3</span> of your period. Every cycle is different, so these days are a guide.
                             </p>
                         </div>
 
@@ -270,7 +271,7 @@ export default function StJohnsBushTeaGuide() {
                             <div className="bg-gradient-to-br from-rose-900/30 to-rose-950/40 border border-rose-500/20 rounded-xl p-4 sm:p-6">
                                 <h3 className="text-base sm:text-lg font-semibold text-rose-300 mb-4">⚠️ Important Note</h3>
                                 <p className="text-rose-100/80 text-sm sm:text-base">
-                                    <span className="text-rose-300 font-semibold">Take no longer than <span className="whitespace-nowrap">2 weeks</span> at a time.</span>
+                                    If your period is late, <span className="text-rose-300 font-semibold">stop and take a pregnancy test</span>. Do <span className="text-rose-300 font-semibold">NOT</span> use if you are or might be pregnant.
                                 </p>
                                 <p className="text-rose-200/60 text-sm mt-3">
                                     This tea can also be taken when noticing an onset of pre-menopause and menopause signs and symptoms.
