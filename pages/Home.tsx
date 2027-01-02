@@ -54,6 +54,7 @@ const TINT: Record<string, [number[], number[]]> = {
 const Home: React.FC = () => {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
+  const [plain, setPlain] = useState(false); // show flat titles only if the animation cannot run
   const [products, setProducts] = useState<Product[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const sky = useMemo(() => {
@@ -70,6 +71,7 @@ const Home: React.FC = () => {
 
   useEffect(() => {
     let gone = false, scene: HomeScene | null = null;
+    const late = window.setTimeout(() => setPlain(true), 12000);
     const $ = (s: string) => root.current!.querySelector(s) as HTMLElement;
     const all = (s: string) => Array.from(root.current!.querySelectorAll(s)) as HTMLElement[];
     (async () => {
@@ -82,11 +84,11 @@ const Home: React.FC = () => {
           heads: all('[data-living]').map(el => ({ el, text: el.textContent!, ivory: el.tagName === 'H1', cap: el.tagName === 'H1' ? 190 : 120 })),
           sections: all('[data-tint]').map(el => ({ el, tint: TINT[el.dataset.tint!] })),
         }, sky.angle / 360, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        canvas.current.addEventListener('webglcontextlost', () => setLive(false), { once: true });
-        setLive(true);
-      } catch (err) { console.warn('Homepage is showing without its animated layer:', err); }
+        canvas.current.addEventListener('webglcontextlost', () => { setLive(false); setPlain(true); }, { once: true });
+        clearTimeout(late); setPlain(false); setLive(true);
+      } catch (err) { setPlain(true); console.warn('Homepage is showing without its animated layer:', err); }
     })();
-    return () => { gone = true; scene?.dispose(); };
+    return () => { gone = true; clearTimeout(late); scene?.dispose(); };
   }, []);
 
   return (
@@ -98,7 +100,7 @@ const Home: React.FC = () => {
         url="/"
         schema={[getOrganizationSchema(), getWebsiteSchema()]}
       />
-      <div ref={root} className={`nh${live ? ' nh-live' : ''}`}>
+      <div ref={root} className={`nh${live ? ' nh-live' : plain ? '' : ' nh-wait'}`}>
         <canvas ref={canvas} className="nh-canvas" aria-hidden="true" />
         <div className="nh-veil" aria-hidden="true" />
 

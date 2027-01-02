@@ -27,7 +27,7 @@
 .nk h1{background:linear-gradient(100deg,#b9952d,#f3dd96 45%,#d4af37 75%,#b9952d)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;line-height:1.08!important;padding-bottom:.14em;overflow-wrap:break-word}
 .nk h1 *{color:inherit!important;font-style:normal!important}
 .nk h1[data-living]{width:100%;font-size:clamp(3rem,13vw,6rem)!important}
-.nk-live .nk h1[data-living],.nk-live .nk h1[data-living] *{background:none!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+:is(.nk-live,.nk-wait) .nk h1[data-living],:is(.nk-live,.nk-wait) .nk h1[data-living] *{background:none!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
 .nk h2{color:#ecd27c!important;font-size:clamp(2rem,8.4vw,3.2rem)!important;line-height:1.06!important}
 .nk h3{color:var(--ivory)!important;font-size:clamp(1.55rem,6.4vw,2rem)!important;line-height:1.12!important}
 .nk h4{color:#ecd27c!important;font-size:1.5rem!important;line-height:1.15!important}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, Check, Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { DEFAULTS, FORMATS, SETTINGS_KEY, STRAIGHT_TO_BLOGS, aboutHealth, guessFormat, kinds, labelOf, loadBlogs, loadConfig, loadItems, locked, match, matchBlogs, problem, type Answers, type Approval, type Blog, type BlogPick, type Format, type Item, type QuizConfig } from '../../components/quiz/config';
+import { DEFAULTS, FORMATS, SETTINGS_KEY, STRAIGHT_TO_BLOGS, STRAIGHT_TO_PAGE, aboutHealth, guessFormat, kinds, labelOf, loadBlogs, loadConfig, loadItems, locked, match, matchBlogs, problem, type Answers, type Approval, type Blog, type BlogPick, type Format, type Item, type QuizConfig } from '../../components/quiz/config';
 
 const box = 'bg-white/5 border border-white/10 rounded-xl p-5 space-y-4';
 const input = 'w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white font-urbanist placeholder:text-gray-500 focus:border-purple-500/50 focus:outline-none';
@@ -57,7 +57,7 @@ const PathQuizAdmin = () => {
     finally { setSaving(false); }
   };
 
-  const asked = kinds(test.intent, config, items), straight = asked.length === 1;
+  const asked = kinds(test.intent, config, items), page = STRAIGHT_TO_PAGE[test.intent], straight = !!page || asked.length === 1;
   const tried = straight || test.format === 'blogs' ? [] : match(test, config, items), triedBlogs = tried.length ? [] : matchBlogs(test, config, blogs);
   const pick = (key: string, label: string, options: [string, string][]) => (
     <label className={`block space-y-2 ${small}`}>{label}
@@ -119,7 +119,7 @@ const PathQuizAdmin = () => {
 
       {tab === 'blogs' && <section className="space-y-4">
         <h3 className="text-xl font-cinzel text-white">Blogs the quiz may suggest</h3>
-        <p className={small}>Tick who should see each blog. New blogs appear here once they are published. People who choose {STRAIGHT_TO_BLOGS.map(interest).join(' or ')} go straight to every blog you tick for it. For the other answers, the Blogs button shows every holistic health blog by itself (categories such as Womb Health or Holistic Healing), plus any you tick here.</p>
+        <p className={small}>Tick who should see each blog. New blogs appear here once they are published. People who choose {STRAIGHT_TO_BLOGS.map(interest).join(' or ')} go straight to every blog you tick for it. People who choose {interest('rest')} go to your Healing Guides. For the other answers, the Blogs button shows every holistic health blog by itself (categories such as Womb Health or Holistic Healing), plus any you tick here.</p>
         {!blogs.length && <p className={small}>You have no published blogs yet.</p>}
         {blogs.map(b => {
           const p = config.blogs[b.slug] || { intents: [] };
@@ -143,8 +143,8 @@ const PathQuizAdmin = () => {
           {pick('intent', config.steps[0].title, [...config.steps[0].options, ['skip', 'Skipped']])}
           {!straight && pick('format', config.steps[2].title, config.steps[2].options.filter(([v]) => asked.includes(v)))}
         </div>
-        <p className="text-white font-urbanist">{tried.length ? `The quiz would suggest: ${tried.map(m => m.item.name).join(', ')}.` : 'The quiz would suggest no products.'}</p>
-        <p className="text-white font-urbanist">{tried.length ? '' : triedBlogs.length ? `The quiz would suggest these blogs: ${triedBlogs.map(b => b.title).join('; ')}.` : 'The quiz would suggest no blogs, only the general links.'}</p>
+        {page ? <p className="text-white font-urbanist">This answer opens your Healing Guides page right away.</p> : <><p className="text-white font-urbanist">{tried.length ? `The quiz would suggest: ${tried.map(m => m.item.name).join(', ')}.` : 'The quiz would suggest no products.'}</p>
+        <p className="text-white font-urbanist">{tried.length ? '' : triedBlogs.length ? `The quiz would suggest these blogs: ${triedBlogs.map(b => b.title).join('; ')}.` : 'The quiz would suggest no blogs, only the general links.'}</p></>}
       </section>}
 
       {tab === 'words' && <section className="space-y-4">

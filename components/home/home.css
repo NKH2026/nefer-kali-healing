@@ -6,13 +6,19 @@
 .nh section{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:112px 30px 104px;max-width:1080px;margin:0 auto}
 .nh h1,.nh h2{width:100%;margin:0;font:600 clamp(3rem,13.5vw,6.5rem)/.92 'Cormorant Garamond',serif;letter-spacing:0;transition:color .8s}
 .nh h2{color:#e3c766}
-.nh-live h1,.nh-live h2{color:transparent}
+.nh-live h1,.nh-live h2,.nh-wait h1,.nh-wait h2{color:transparent}
 .nh section>p{max-width:34em;margin:26px 0 0;font-size:18px;line-height:1.75;color:#f3ecdc}
 .nh section>.nh-btn,.nh-acts{margin-top:38px}
 
 .nh .nh-hero{min-height:100svh;padding:76px 20px 34px;justify-content:flex-end}
-.nh-sun{width:min(96vw,52svh,600px);aspect-ratio:1;margin:0 auto -14svh;border-radius:50%;background:radial-gradient(circle at 42% 38%,#e9c95c 0,#d4af37 14%,#8b7322 38%,transparent 40%);transition:opacity 1s}
-.nh-live .nh-sun{opacity:0}
+.nh-sun{width:min(96vw,52svh,600px);aspect-ratio:1;margin:0 auto -14svh;border-radius:50%;background:radial-gradient(circle,#d4af3738,#d4af3712 42%,transparent 66%);transition:opacity 1s}
+.nh-live .nh-sun,.nh-wait .nh-sun{opacity:0}
+/* the opening arrives together with the animation; on a slow connection the words come first */
+.nh-under,.nh-say,.nh-hero .nh-acts{transition:opacity .9s .3s}
+.nh-wait :is(.nh-under,.nh-say,.nh-hero .nh-acts){animation:nh-late .8s 3.5s both}
+@keyframes nh-late{from{opacity:0}}
+.nh-live :is(.nh-under,.nh-say,.nh-hero .nh-acts){animation:nh-arrive 1s .25s both}
+@keyframes nh-arrive{from{opacity:0}}
 .nh-hero h1{max-width:900px}
 .nh .nh-under{margin:10px 0 0;font:500 clamp(1.75rem,7.6vw,2.7rem)/1.1 'Cormorant Garamond',serif;color:var(--ivory)}
 .nh .nh-say{margin-top:12px;font-size:16.5px;line-height:1.6;max-width:23em}

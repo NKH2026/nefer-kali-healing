@@ -29,6 +29,7 @@ export default function PageLayer() {
   const off = own(pathname);
   const canvas = useRef<HTMLCanvasElement>(null), scene = useRef<PageScene | null>(null), loading = useRef(false), path = useRef(pathname);
   const [live, setLive] = useState(false);
+  const [plain, setPlain] = useState(false); // flat titles only if the animation cannot run
   path.current = pathname;
 
   const enter = () => {
@@ -43,16 +44,17 @@ export default function PageLayer() {
     if (scene.current) enter();
     else if (!loading.current) {
       loading.current = true;
+      const late = window.setTimeout(() => setPlain(true), 12000);
       (async () => {
         try {
           const [{ default: Scene }, { loadFont }] = await Promise.all([import('./pageScene'), import('../quiz/glyphs')]);
           await loadFont();
           if (!canvas.current) return;
           scene.current = new Scene(canvas.current, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-          canvas.current.addEventListener('webglcontextlost', () => setLive(false), { once: true });
-          setLive(true);
+          canvas.current.addEventListener('webglcontextlost', () => { setLive(false); setPlain(true); }, { once: true });
+          clearTimeout(late); setPlain(false); setLive(true);
           if (!own(path.current)) enter();
-        } catch (err) { console.warn('Pages are showing without their animated layer:', err); }
+        } catch (err) { setPlain(true); console.warn('Pages are showing without their animated layer:', err); }
       })();
     }
     const main = document.querySelector('main'); if (!main) return;
@@ -62,7 +64,7 @@ export default function PageLayer() {
   }, [pathname, off]);
 
   useEffect(() => () => { scene.current?.dispose(); scene.current = null; }, []);
-  useEffect(() => { document.documentElement.classList.toggle('nk-live', live && !off); }, [live, off]);
+  useEffect(() => { document.documentElement.classList.toggle('nk-live', live && !off); document.documentElement.classList.toggle('nk-wait', !live && !plain && !off); }, [live, plain, off]);
 
   return <div hidden={off}><canvas ref={canvas} className="nk-canvas" aria-hidden="true" /><div className="nk-veil" aria-hidden="true" /></div>;
 }
