@@ -1,5 +1,5 @@
 // The living scene: womb, moons, Kali's hair and face, drawn with WebGL.
-export function startScene(canvas,frame,S,signal){
+export function startScene(canvas,frame,S,signal,from){
 const o0={antialias:true,alpha:false,powerPreference:'high-performance'},g2=canvas.getContext('webgl2',o0),gl=g2; if(!gl) return null;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NOISE=`float h1(float n){return fract(sin(n*12.9898)*43758.5453);}float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
@@ -138,7 +138,7 @@ const ease=(a,b,k)=>{for(const i in a)if(typeof a[i]==='object')ease(a[i],b[i],k
 const sprite=(P,x,y,w,h,set)=>{use(P,quad,[['p',2]]);gl.uniform4f(P.u.at,x,y,w,h);set&&set(P.u);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
 const light=(x,y,r,c,a)=>sprite(glow,x,y,r,r,u=>gl.uniform4f(u.col,c[0],c[1],c[2],a));
 function draw(now){size();const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!still)time+=dt;const k=still?1:1-Math.exp(-dt*3.2);ease(cur,LOOK[S.phase],k);for(let i=0;i<4;i++)on[i]+=((S.phase===i)-on[i])*(still?1:1-Math.exp(-dt*6));
- talk+=((S.talking?Math.max(0,.45+.55*Math.sin(time*11)*Math.sin(time*6.3+1)+.25*Math.sin(time*17)):0)-talk)*(1-Math.exp(-dt*22));
+ talk+=((S.mouth!=null?S.mouth:S.talking?Math.max(0,.45+.55*Math.sin(time*11)*Math.sin(time*6.3+1)+.25*Math.sin(time*17)):0)-talk)*(1-Math.exp(-dt*22));
  if(!still){ax+=(px-ax)*(1-Math.exp(-dt*2.2));ay+=(py-ay)*(1-Math.exp(-dt*2.2))}push+=((S.talking||S.near||hold>.3?1:0)-push)*(1-Math.exp(-dt*1.1));
  breath+=((S.breath||0)-breath)*(still?1:1-Math.exp(-dt*5));hold+=((S.hold||0)-hold)*(1-Math.exp(-dt*12));if(S.flash){flash=1;S.flash=0}flash*=Math.exp(-dt*1.5);
  if(S.you){if(youT!==S.youKey){youT=S.youKey;youP=still?S.you:1;S.t0=time}if(!still){const t=Math.min(1,(time-S.t0)/2.4),e=t*t*(3-2*t);youP=1+(S.you-1)*e}youOn+=(1-youOn)*(1-Math.exp(-dt*4))}else youOn*=Math.exp(-dt*5);
@@ -172,4 +172,4 @@ function draw(now){size();const dt=Math.min(.05,(now-last)/1000||0);last=now;if(
  finish()}
 let run=false,seen=true;const tick=n=>{if(!run)return;draw(n);requestAnimationFrame(tick)};const wake=()=>{const r=seen&&!document.hidden&&!still&&!signal.aborted;if(r&&!run){run=true;last=performance.now();requestAnimationFrame(tick)}else if(!r)run=false};
 const ro=new ResizeObserver(()=>{size();draw(performance.now())});
-return Promise.all(['color','shape','alpha'].map(n=>tex(`/womb/${n}.webp`))).then(t=>{if(signal.aborted)return null;textures=t;size();draw(performance.now());ro.observe(canvas);ro.observe(frame);const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()});io.observe(canvas);signal.addEventListener('abort',()=>{run=false;ro.disconnect();io.disconnect();gl.getExtension('WEBGL_lose_context')?.loseContext()});document.addEventListener('visibilitychange',wake,{signal});wake();return{refresh:()=>still&&draw(performance.now()),jump:t=>{time=t}}})}
+return Promise.all(['color','shape','alpha'].map(n=>tex(`${from}${n}.webp`))).then(t=>{if(signal.aborted)return null;textures=t;size();draw(performance.now());ro.observe(canvas);ro.observe(frame);const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()});io.observe(canvas);signal.addEventListener('abort',()=>{run=false;ro.disconnect();io.disconnect();gl.getExtension('WEBGL_lose_context')?.loseContext()});document.addEventListener('visibilitychange',wake,{signal});wake();return{refresh:()=>still&&draw(performance.now()),jump:t=>{time=t}}})}

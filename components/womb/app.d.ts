@@ -1,1 +1,1 @@
-export function mount(root: HTMLElement, go: (path: string) => void): () => void;
+export function mount(root: HTMLElement, go: (path: string) => void, opts?: { base?: string; preview?: boolean }): () => void;

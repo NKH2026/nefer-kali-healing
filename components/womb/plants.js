@@ -18,7 +18,7 @@ vitex:{stems:[[0,.03,.96],[-.06,-.34,.78],[.06,.36,.74]],nodes:6,leaf:'palm',len
 schisandra:{vine:.075,stems:[[0,.14,1],[-.02,-.30,.86]],nodes:7,leaf:'oval',len:.20,wid:.54,green:['#1f4c2a','#5b9f4d'],vein:'#e6f6cc',stem:['#5a3328','#a8705a'],flower:'hang',petal:'#ff2f45'},
 reishi:{fungus:1,stems:[],petal:'#c8452a'},
 shatavari:{stems:[[0,.28,1],[-.04,-.34,.92],[.03,.02,.84]],nodes:15,leaf:'feather',len:.15,wid:.1,green:['#1f5a3a','#8fd08a'],vein:'#eaffd8',stem:['#2f4a30','#8fb07c'],flower:'dots',petal:'#fff6e6'}};
-export function growPlant(cv,key){const P=PLANTS[key],c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=true,t0=performance.now(),W=0,H=0;
+export function growPlant(cv,key){const P=PLANTS[key],c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=true,t0=performance.now(),W=0,H=0,cur=0,goal=1,was=t0;const au=[168,132,255],to=[168,132,255];
 let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,R=Array.from({length:400},rnd),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),eo=t=>1-Math.pow(1-cl(t),3);
 function leaf(L,wd,type,k){const w=L*wd/2;c.beginPath();c.moveTo(0,0);
  if(type==='heart'){c.moveTo(L*.1,0);c.bezierCurveTo(-L*.14,-w*.5,L*.02,-w*1.25,L*.34,-w);c.bezierCurveTo(L*.68,-w*.72,L*.82,-w*.24,L,0);c.bezierCurveTo(L*.82,w*.24,L*.68,w*.72,L*.34,w);c.bezierCurveTo(L*.02,w*1.25,-L*.14,w*.5,L*.1,0)}
@@ -45,8 +45,8 @@ function bloom(x,y,a,S,b,seed){if(b<=0)return;const e=eo(b);halo(x,y-S*.08*e,S*.
  else if(P.flower==='dots'){/* set along the stems */}
 }
 function frame(now){if(!on)return;const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(W!==(b.width*d|0)||H!==(b.height*d|0)){W=cv.width=b.width*d|0;H=cv.height=b.height*d|0}
- const T=(now-t0)/1000,g=still?1:cl(T/5.2),S=Math.min(H*.86,W*1.08),gx=W/2,gy=H*.95;c.clearRect(0,0,W,H);
- const m=c.createRadialGradient(gx,H*.42,0,gx,H*.42,S*.62);m.addColorStop(0,'rgba(168,132,255,.34)');m.addColorStop(.55,'rgba(108,62,200,.16)');m.addColorStop(1,'transparent');c.fillStyle=m;c.fillRect(0,0,W,H);halo(gx,gy,S*.34,'#f0c060',.16+.06*Math.sin(T));
+ const T=(now-t0)/1000,dt=Math.min(.05,(now-was)/1000);was=now;cur=still?goal:goal>cur?Math.min(goal,cur+dt/4.2):Math.max(goal,cur-dt/1.6);for(let i=0;i<3;i++)au[i]+=(to[i]-au[i])*(still?1:.05);const g=cur,rgb=au.map(Math.round).join(),S=Math.min(H*.86,W*1.08),gx=W/2,gy=H*.95;c.clearRect(0,0,W,H);
+ const m=c.createRadialGradient(gx,H*.42,0,gx,H*.42,S*.62);m.addColorStop(0,`rgba(${rgb},.36)`);m.addColorStop(.55,`rgba(${rgb},.13)`);m.addColorStop(1,'transparent');c.fillStyle=m;c.fillRect(0,0,W,H);halo(gx,gy,S*.34,'#f0c060',.16+.06*Math.sin(T));
  if(P.rosette)for(let k=0;k<P.rosette;k++){const j=k%2?(P.rosette-k)/2|0:k/2|0,a2=-Math.PI/2+(k%2?1:-1)*(1.42-.27*j),e=eo((g-.03*k)*2.2);if(e>0)put(gx,gy-S*.01,a2+(still?0:Math.sin(T*.6+k)*.015),()=>leaf(S*P.len*(.86+.25*R[k])*e,P.wid,'lobed',0))}
  if(P.fungus){c.fillStyle='#3a2418';c.beginPath();c.moveTo(gx-S*.46,gy);c.bezierCurveTo(gx-S*.44,gy-S*.16,gx-S*.16,gy-S*.17,gx,gy-S*.15);c.bezierCurveTo(gx+S*.2,gy-S*.18,gx+S*.44,gy-S*.13,gx+S*.47,gy);c.fill();c.strokeStyle='#6b4630';c.lineWidth=S*.004;for(let k=0;k<9;k++){c.globalAlpha=.6;c.beginPath();c.moveTo(gx-S*(.40-.09*k),gy-S*.005);c.quadraticCurveTo(gx-S*(.36-.09*k),gy-S*.07,gx-S*(.33-.08*k),gy-S*.125);c.stroke()}c.globalAlpha=1;
   for(const[dx,h0,w0,tl,d0]of[[-.20,.30,.15,-.10,.16],[.24,.26,.135,.12,.24],[.02,.52,.25,.03,0]]){const e=eo((g-d0)/.55),cp=eo((g-d0-.28)/.5);if(e<=0)continue;const bx=gx+S*dx,by=gy-S*.13,tx=bx+S*tl,ty=by-S*h0*e;const sg=c.createLinearGradient(bx-S*.03,0,bx+S*.04,0);sg.addColorStop(0,'#3d1209');sg.addColorStop(.35,'#a5482a');sg.addColorStop(1,'#3a0f08');c.strokeStyle=sg;c.lineCap='round';c.lineWidth=S*.042*(w0/.2);c.beginPath();c.moveTo(bx,by+S*.02);c.bezierCurveTo(bx-S*.04,by-S*h0*.35*e,tx+S*.03,ty+S*h0*.3*e,tx,ty);c.stroke();if(cp<=0)continue;
@@ -64,5 +64,6 @@ function frame(now){if(!on)return;const b=cv.getBoundingClientRect(),d=Math.min(
    if(P.flower==='tassel'&&n>1){const f=eo((g-.7)*4);if(f>0)for(const s of[-1,1])for(let k=0;k<9;k++)dot(px+s*S*(.012+.006*k)*f,py+S*(.004*k+.0006*k*k)*f,S*.0052*f,P.petal,.9)}}
   const[tx,ty]=at(gr);bloom(tx,ty,an(1),S*(i?.84:1),(g-.62-i*.05)/.33,i*50)});
  for(let i=0;i<22;i++){const q=(T*.05*(1+R[i])+R[i+30])%1;dot(gx+(R[i+60]-.5)*S*1.1+Math.sin(T*.5+i)*S*.01,gy-q*S,S*.003*(1+R[i+90]),i%3?'#ffe2a0':P.petal,still?0:.7*Math.sin(Math.PI*q)*g)}
- if(!still||g<1)requestAnimationFrame(frame)}
-requestAnimationFrame(frame);return{stop(){on=false},replay(){t0=performance.now();if(still)requestAnimationFrame(frame)},jump(s){t0=performance.now()-s*1000}}}
+ if(!still)requestAnimationFrame(frame)}
+/* grow(0..1) sets how far the plant has grown; aura sets the light around it */
+const again=()=>still&&requestAnimationFrame(frame);requestAnimationFrame(frame);return{stop(){on=false},grow(v){goal=v;again()},aura(h){const c=h||'#a884ff';[1,3,5].forEach((k,i)=>to[i]=parseInt(c.slice(k,k+2),16));again()}}}
