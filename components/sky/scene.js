@@ -20,6 +20,18 @@ function slice(a0, a1, r0, r1, n) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); return g;
 }
 
+const ADD = { blending: THREE.AdditiveBlending, depthWrite: false, transparent: true };
+/** The stars and the Milky Way, behind everything. */
+export function farSky(R, cam, scene, mat) {
+    const bake = new THREE.WebGLRenderTarget(2048, 1024, { generateMipmaps: false, wrapS: THREE.RepeatWrapping }), one = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: G.BAKE_F }));
+    one.frustumCulled = false; const tmp = new THREE.Scene(); tmp.add(one); R.setRenderTarget(bake); R.render(tmp, cam); R.setRenderTarget(null); 
+    const far = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat(G.SKY_V, G.SKY_F, { pic: { value: bake.texture } }, { side: THREE.BackSide, depthTest: false, depthWrite: false })); far.frustumCulled = false; far.renderOrder = -10; scene.add(far);
+    const n = 2600, sp = new Float32Array(n * 3), ss = new Float32Array(n); for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + Math.sin(i * 91.7) * 2, q = Math.sqrt(1 - y * y); sp.set([q * Math.cos(a) * 9, y * 9, q * Math.sin(a) * 9], i * 3); ss[i] = Math.abs(Math.sin(i * 127.1) * 43758.5) % 1; }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('s', new THREE.BufferAttribute(ss, 1)); const dpr = { value: 1 };
+    const stars = new THREE.Points(sg, mat(G.STAR_V, G.STAR_F, { dpr }, { ...ADD, depthTest: false })); stars.frustumCulled = false; stars.renderOrder = -9; scene.add(stars);
+    return { bake, dpr };
+}
+
 export class Sky {
   /** S is the page's state: { ms, focus, held }. onPlace gets the screen place of each graha every frame. */
   constructor(canvas, S, onPlace, still) {
@@ -30,13 +42,7 @@ export class Sky {
     this.show = { value: still ? 1 : 0 }; this.time = { value: 0 }; this.light = new THREE.Vector3(0, 1, 0); this.spin = 0; this.born = 0; this.k = 0; this.look = { x: 0, y: 0 }; this.p = { x: 0, y: 0 }; this.lon = {}; this.shown = null;
     const mat = (v, f, u, o = {}) => new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms: { show: this.show, time: this.time, ...u }, ...o });
     const add = { blending: THREE.AdditiveBlending, depthWrite: false, transparent: true };
-    // ---- the far sky
-    const bake = new THREE.WebGLRenderTarget(2048, 1024, { generateMipmaps: false, wrapS: THREE.RepeatWrapping }), one = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: G.BAKE_F }));
-    one.frustumCulled = false; const tmp = new THREE.Scene(); tmp.add(one); R.setRenderTarget(bake); R.render(tmp, this.cam); R.setRenderTarget(null); this.bake = bake;
-    const far = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat(G.SKY_V, G.SKY_F, { pic: { value: bake.texture } }, { side: THREE.BackSide, depthTest: false, depthWrite: false })); far.frustumCulled = false; far.renderOrder = -10; this.scene.add(far);
-    const n = 2600, sp = new Float32Array(n * 3), ss = new Float32Array(n); for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + Math.sin(i * 91.7) * 2, q = Math.sqrt(1 - y * y); sp.set([q * Math.cos(a) * 9, y * 9, q * Math.sin(a) * 9], i * 3); ss[i] = Math.abs(Math.sin(i * 127.1) * 43758.5) % 1; }
-    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('s', new THREE.BufferAttribute(ss, 1)); this.dpr = { value: 1 };
-    const stars = new THREE.Points(sg, mat(G.STAR_V, G.STAR_F, { dpr: this.dpr }, { ...add, depthTest: false })); stars.frustumCulled = false; stars.renderOrder = -9; this.scene.add(stars);
+    Object.assign(this, farSky(R, this.cam, this.scene, mat)); // stars and the Milky Way
     // ---- the wheel: twelve signs outside, twenty-seven mansions inside
     const A = atlas(SIGNS, .9, 74, 416, 100, 3), B = atlas(MANSIONS.map(m => m[0]), .92, 42, 256, 64, 6), gold = new THREE.Color('#d4a945'), blue = new THREE.Color('#7f8fd8');
     this.textures = [A.t, B.t]; this.wordsB = { value: 1 };

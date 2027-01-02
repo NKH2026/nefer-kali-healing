@@ -1,5 +1,5 @@
 // Where the nine grahas stand, in the sidereal zodiac of Jyotish (Lahiri).
-import { Body, GeoVector, Ecliptic, AstroTime } from 'astronomy-engine';
+import { Body, GeoVector, Ecliptic, AstroTime, Illumination, SearchMoonPhase } from 'astronomy-engine';
 
 export const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 export const MANSIONS = [['Ashwini', 'The Horse Woman'], ['Bharani', 'The Bearer'], ['Krittika', 'The Cutter'], ['Rohini', 'The Red One'], ['Mrigashira', 'The Deer Head'], ['Ardra', 'The Moist One'], ['Punarvasu', 'Return of the Light'], ['Pushya', 'The Nourisher'], ['Ashlesha', 'The Embracer'], ['Magha', 'The Mighty'], ['Purva Phalguni', 'Former Red One'], ['Uttara Phalguni', 'Latter Red One'], ['Hasta', 'The Hand'], ['Chitra', 'The Bright One'], ['Swati', 'The Sword'], ['Vishakha', 'The Forked One'], ['Anuradha', 'Subsequent Success'], ['Jyeshtha', 'The Eldest'], ['Mula', 'The Root'], ['Purva Ashadha', 'Early Victory'], ['Uttara Ashadha', 'Latter Victory'], ['Shravana', 'The Ear'], ['Dhanishta', 'The Wealthiest'], ['Shatabhisha', 'Hundred Physicians'], ['Purva Bhadrapada', 'First Blessed Feet'], ['Uttara Bhadrapada', 'Latter Blessed Feet'], ['Revati', 'The Wealthy']];
@@ -44,3 +44,15 @@ export function report(key, ms) {
 }
 /** Angle from the Sun to the Moon: 0 is new, 180 is full. */
 export const moonAngle = ms => turn(longitude('moon', ms) - longitude('sun', ms));
+
+const RULERS = ['Ketu', 'Venus', 'the Sun', 'the Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury'];
+const TITHIS = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi'];
+export const tithiName = n => n === 15 ? 'Purnima' : n === 30 ? 'Amavasya' : `${n < 15 ? 'Shukla' : 'Krishna'} ${TITHIS[(n - 1) % 15]}`;
+/** A graha's place with the meaning and ruler of its mansion. */
+export function house(key, ms) { const l = longitude(key, ms), i = mansionOf(l); return { ...place(key, ms), meaning: MANSIONS[i][1], ruler: RULERS[i % 9] }; }
+/** The Moon at one moment: angle from the Sun, tithi 1 to 30, how much is lit, and the next new and full moons. */
+export function lunar(ms) {
+  const angle = moonAngle(ms), tithi = Math.floor(angle / 12) + 1, next = a => { const t = SearchMoonPhase(a, new Date(ms), 40); return t && t.date.getTime(); };
+  const q = Math.round(angle / 90), near = Math.abs(angle - q * 90) < 7 ? (q % 4) * 2 : Math.floor(angle / 90) * 2 + 1; // the four turning points last about a day
+  return { angle, tithi, name: tithiName(tithi), phase: ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'][near], lit: Math.round(Illumination(Body.Moon, new Date(ms)).phase_fraction * 100), newMoon: next(0), fullMoon: next(180) };
+}

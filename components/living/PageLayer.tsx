@@ -20,8 +20,8 @@ const LOOK: [RegExp, Tint, boolean?, boolean?][] = [
   [/./, [[0.13, 0.1, 0.03], [0.03, 0.08, 0.05]]],
 ];
 
-/** Pages with a look of their own: the homepage, the womb ritual, the living sky and the admin area. */
-const own = (p: string) => p === '/' || p.startsWith('/womb-ritual') || p.startsWith('/living-sky') || p.startsWith('/admin');
+/** Pages with a look of their own: the homepage, the womb ritual, the two sky pages and the admin area. */
+const own = (p: string) => p === '/' || p.startsWith('/womb-ritual') || p.startsWith('/living-sky') || p.startsWith('/sky-watch') || p.startsWith('/admin');
 
 /** Backdrop for every other public page. */
 export default function PageLayer() {

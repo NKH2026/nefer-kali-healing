@@ -9,7 +9,7 @@ import { openPathQuiz } from '../components/quiz/PathQuiz';
 import { getOrganizationSchema, getWebsiteSchema } from '../lib/schema';
 import { supabase } from '../lib/supabase';
 import { calculateCosmicData } from '../utils/astrology';
-import { KEYS, place } from '../components/sky/ephemeris.js';
+import { KEYS, lunar, place } from '../components/sky/ephemeris.js';
 import { GRAHAS } from '../components/sky/grahas.js';
 import '../components/home/home.css';
 
@@ -24,7 +24,6 @@ const SEEKING = [
   ['Read our blogs', 'Articles on herbs and spirit', '/wisdom'],
 ];
 
-const PHASES = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
 
 /** A short name for a card: listing titles carry search phrases after a divider. */
 const shortTitle = (t: string) => t.split(/\s[|–-]\s|\s-(?=\S)/)[0].trim();
@@ -62,7 +61,7 @@ const Home: React.FC = () => {
   const sky = useMemo(() => {
     const now = new Date(), angle = MoonPhase(now), data = calculateCosmicData(now);
     const planets = KEYS.map(key => ({ key, ...GRAHAS[key as keyof typeof GRAHAS], ...place(key, now.getTime()) }));
-    return { planets, angle, name: PHASES[Math.round(angle / 45) % 8], lit: Math.round(Illumination(Body.Moon, now).phase_fraction * 100), mansion: data.moonNakshatra.name, full: data.nextFullMoon.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) };
+    return { planets, angle, name: lunar(now.getTime()).phase, lit: Math.round(Illumination(Body.Moon, now).phase_fraction * 100), mansion: data.moonNakshatra.name, full: data.nextFullMoon.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) };
   }, []);
 
   useEffect(() => {

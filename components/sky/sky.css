@@ -46,3 +46,13 @@ dl{margin-top:12px;display:grid;gap:4px;text-align:left;font-size:16px}dl div{di
 /* on the site the menu sits above the sky */
 .sky-page{--top:84px}@media(min-width:861px){.sky-page{--top:96px}}
 .sky-page .stage::before{content:'';position:absolute;inset:0 0 auto;height:112px;z-index:0;background:linear-gradient(#04050df5 45%,#04050d00);pointer-events:none}
+/* Cosmic Sky Watch */
+.watch .stage{height:calc(100svh - 84px);min-height:540px}
+.watch h1{font-size:clamp(36px,10.6vw,60px)}.watch .when{min-height:34px;pointer-events:auto}.watch .date{font-size:21px;color:var(--soft)}.watch .when button{min-height:40px}
+.watch .time{bottom:10px}.watch .tithi{font:600 clamp(32px,9vw,40px)/1.05 'Cormorant Garamond',Georgia,serif;text-align:center;text-shadow:0 1px 14px #04050d}.watch .phase{margin-top:3px;color:var(--soft);text-shadow:0 1px 8px #04050d}
+.watch .list{padding-top:4px}.watch .list ul{margin-top:0}.watch .list span{grid-column:1}.watch .list li button{grid-template-columns:1fr auto;min-height:76px}
+.watch .list li button{display:grid;grid-template-areas:'n p' 's e'}.watch .list b{grid-area:n}.watch .list strong{grid-area:p}.watch .list span{grid-area:s}.watch .list strong{white-space:nowrap}.watch .list em{grid-area:e;color:var(--soft)}.watch .list .tall{grid-template-areas:'n p' 's s' 'e e'}.watch .list .tall em{text-align:left}
+.watch .about{padding-top:30px}.watch .about .gold{display:flex;align-items:center;justify-content:center;width:100%;max-width:330px;min-height:62px;margin:26px auto 12px;border-radius:99px;background:linear-gradient(110deg,#f3dc8d,#d4af37 45%,#c39b28);color:#14100a;font-size:24px;text-decoration:none;box-shadow:0 0 30px #d4af3740}
+.watch .plain .tithi{font-size:46px}.watch .plain .time{display:flex;top:38%}.watch .plain .time input,.watch .plain .acts{display:none}
+@media(min-width:861px){.watch .stage{height:calc(100svh - 120px);min-height:600px}.watch header{top:auto;bottom:58%}.watch h1{font-size:clamp(54px,5.6vw,92px)}.watch .when{justify-content:flex-start;margin-top:14px}.watch .time{top:46%;bottom:auto}.watch .tithi{font-size:clamp(40px,3.8vw,58px);text-align:left}.watch .phase{font-size:20px}.watch .list ul{grid-template-columns:1fr 1fr}}
+.watch .stage.plain{height:400px;min-height:0}.watch .plain .time{top:56%}
