@@ -147,6 +147,9 @@ export function match(a: Answers, c: QuizConfig, items: Item[]): Match[] {
 /** These answers to the first question go straight to every blog that is ticked for them. */
 export const STRAIGHT_TO_BLOGS = ['spirit', 'herbs'];
 
+/** These answers to the first question open a page right away, like the same words on the homepage. */
+export const STRAIGHT_TO_PAGE: Record<string, string> = { rest: '/healing-guides' };
+
 /** What to offer at "What calls to you?": only what is in stock and approved for this interest, and always the blogs. Sea moss belongs to daily nourishment. */
 export const kinds = (intent: string, c: QuizConfig, items: Item[] | null): string[] =>
   STRAIGHT_TO_BLOGS.includes(intent) ? ['blogs']

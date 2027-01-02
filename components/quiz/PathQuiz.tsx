@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type QuizScene from './scene';
 import { trackEvent } from '../../lib/analytics';
-import { DEFAULTS, kinds, loadBlogs, loadConfig, loadItems, match, matchBlogs, type Answers, type Blog, type Item, type QuizConfig } from './config';
+import { DEFAULTS, STRAIGHT_TO_PAGE, kinds, loadBlogs, loadConfig, loadItems, match, matchBlogs, type Answers, type Blog, type Item, type QuizConfig } from './config';
 import { Keep, Picks, Reads } from './Results';
 import './pathQuiz.css';
 
@@ -178,6 +178,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     setPicked(value); scene.current?.tap(x, y);
     timer.current = window.setTimeout(() => {
       if (then) return then();
+      if (step === 0 && STRAIGHT_TO_PAGE[value]) { where.current = STEPS.length; trackEvent('quiz_complete'); return go(STRAIGHT_TO_PAGE[value], 'page'); }
       if (step >= 0) setAnswers(a => ({ ...a, [STEPS[step].key]: value }));
       setStep(n => step === 0 && kinds(value, config, items).length === 1 ? STEPS.length : n + 1); setPicked(null);
     }, reduced() ? 0 : 900);
