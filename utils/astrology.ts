@@ -1,9 +1,9 @@
 
 import { Body, Equator, Observer, SearchMoonQuarter, NextMoonQuarter, AstroTime, Illumination, HelioVector, GeoVector, Ecliptic } from 'astronomy-engine';
 
-// Approximate Lahiri Ayanamsa for 2024-2025 (shifts slightly each year)
+// Lahiri ayanamsa for today. Same formula as components/sky/ephemeris.js, so every page agrees.
 // For high precision we would calculate this dynamically, but this is sufficient for UI
-const AYANAMSA_DEG = 24.18;
+const AYANAMSA_DEG = 23.853 + new AstroTime(new Date()).ut / 36525 * 1.3969;
 
 export interface CosmicData {
     sunSign: string;

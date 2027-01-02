@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import { mount } from '../components/sky/app.js';
 import '../components/sky/sky.css';
@@ -7,7 +7,8 @@ import '../components/sky/sky.css';
 /** The nine grahas where they stand right now, on a wheel people can turn and travel through time. */
 const LivingSky: React.FC = () => {
   const box = useRef<HTMLDivElement>(null), go = useRef(useNavigate());
-  useEffect(() => mount(box.current!, path => go.current(path)), []);
+  const focus = (useLocation().state as { graha?: string } | null)?.graha; // the planet touched on the homepage
+  useEffect(() => mount(box.current!, path => go.current(path), { focus }), []);
   return (
     <>
       <SEOHead

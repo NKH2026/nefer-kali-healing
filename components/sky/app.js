@@ -1,6 +1,6 @@
 // The Living Sky page. mount(root, go) builds it inside one element and returns a function that takes it down.
 import { Sky } from './scene.js';
-import { KEYS, report, longitude, signOf, SIGNS } from './ephemeris.js';
+import { KEYS, report, place as spot, longitude, signOf, SIGNS } from './ephemeris.js';
 import { GRAHAS } from './grahas.js';
 import { makeSound } from './sound.js';
 
@@ -11,12 +11,13 @@ const DAY = 864e5, ICON = {
 const SHELL = `<section class="stage" aria-label="The sky of the nine grahas"><canvas aria-hidden="true"></canvas>
 <header><h1>The Living Sky</h1><p class="sub"></p></header>
 <div class="tags">${KEYS.map(k => `<button class="tag" data-k="${k}" style="--c:${GRAHAS[k].color}">${GRAHAS[k].name.replace('The ', '')}<i hidden>${ICON.back}</i></button>`).join('')}<span class="here">You</span></div>
-<div class="time"><div class="when"><p class="date"></p><button data-do="now">Back to now</button></div><input type="range" min="-365" max="365" step=".25" value="0" aria-label="Move through time, in days from now"><div class="acts"><button data-do="year"></button><button data-do="music"></button></div></div>
+<div class="time"><div class="when"><p class="date"></p><button data-do="now">Back to now</button></div><input type="range" min="-365" max="365" step=".25" value="0" aria-label="Move through time, in days from now"><div class="acts"><button data-do="year"></button><button data-do="music"></button><button data-do="list">List</button></div></div>
 <div class="card" hidden><div class="in"></div><div class="nav"><button data-do="prev"></button><button data-do="all">Whole sky</button><button data-do="next"></button></div></div></section>
+<section class="list" aria-labelledby="list-h"><h2 id="list-h">Where they stand</h2><p class="on"></p><ul>${KEYS.map(k => `<li><button data-k="${k}" style="--c:${GRAHAS[k].color}"><b>${GRAHAS[k].name}</b><strong></strong><span></span><em></em></button></li>`).join('')}</ul></section>
 <p class="about">These are the star signs of Jyotish, measured from the stars themselves. Your Western sign is measured from the seasons, so it is often one sign later. A turning arrow means a planet is retrograde. The circles show order, not true distance.<button data-do="watch">Tithi and moon dates</button></p>`;
 
-/** opts.at: open the sky at another moment, for testing. */
-export function mount(root, go, { at = null } = {}) {
+/** opts.at: open the sky at another moment, for testing. opts.focus: go straight to one graha. */
+export function mount(root, go, { at = null, focus: first = null } = {}) {
   root.innerHTML = SHELL; const $ = s => root.querySelector(s), ctl = new AbortController(), { signal } = ctl, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const base = at ?? Date.now(), t0 = Date.now(), real = () => base + Date.now() - t0, S = { ms: base, focus: null, hot: null, push: 0, held: false }, sound = makeSound();
   const tags = Object.fromEntries(KEYS.map(k => [k, { el: $(`.tag[data-k=${k}]`), side: 0 }])), range = $('input'), card = $('.card'), stage = $('.stage'); let off = 0, year = 0, sky = null, raf = 0;
@@ -33,9 +34,13 @@ export function mount(root, go, { at = null } = {}) {
   }
   function paint() {
     const now = Math.abs(off) < .2 && !year; $('.sub').textContent = now ? 'The nine grahas, right now. Touch one.' : 'The nine grahas on this day. Touch one.';
-    $('.date').textContent = date(S.ms); range.setAttribute('aria-valuetext', date(S.ms)); $('[data-do=now]').hidden = now; $('[data-do=year]').innerHTML = year ? `${ICON.stop}Stop` : `${ICON.play}Watch a year`; $('[data-do=music]').innerHTML = sound.on ? `${ICON.stop}Music` : `${ICON.play}Music`; $('[data-do=music]').setAttribute('aria-label', sound.on ? 'Stop the music' : 'Play the music');
+    $('.date').textContent = date(S.ms); range.setAttribute('aria-valuetext', date(S.ms)); $('[data-do=now]').hidden = now; list(); $('[data-do=year]').innerHTML = year ? `${ICON.stop}Stop` : `${ICON.play}Watch a year`; $('[data-do=music]').innerHTML = sound.on ? `${ICON.stop}Music` : `${ICON.play}Music`; $('[data-do=music]').setAttribute('aria-label', sound.on ? 'Stop the music' : 'Play the music');
     KEYS.forEach(k => { tags[k].el.lastElementChild.hidden = k === 'rahu' || k === 'ketu' || !tags[k].back; });
   }
+  let listed = 0; const list = () => { // nine lines of plain words, kept in step with the sky
+    if (Math.abs(S.ms - listed) < 6e4 || (year && Math.abs(S.ms - listed) < DAY)) return; listed = S.ms; $('.on').textContent = Math.abs(off) < .2 ? `Right now, ${date(S.ms)}` : date(S.ms);
+    KEYS.forEach(k => { const r = spot(k, S.ms), b = $(`.list [data-k=${k}]`); b.children[1].textContent = `${r.degree}° ${r.sign}`; b.children[2].textContent = r.mansion; b.children[3].textContent = r.note; });
+  };
   let asked = 0; const motion = () => { asked = S.ms; KEYS.forEach(k => { const a = longitude(k, S.ms - 36e5), b = longitude(k, S.ms + 36e5); const was = tags[k].back; tags[k].back = ((b - a + 540) % 360) - 180 < 0; if (was !== tags[k].back) tags[k].wide = 0; }); };
   const moved = () => { S.ms = real() + off * DAY; range.value = off; if (Math.abs(S.ms - asked) > DAY / 2) motion(); paint(); sky?.refresh(); };
 
@@ -76,15 +81,15 @@ export function mount(root, go, { at = null } = {}) {
   let sx = null, sy = 0; card.addEventListener('touchstart', ev => { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true }); card.addEventListener('touchend', ev => { const c = ev.changedTouches[0], q = c.clientX - sx; if (Math.abs(q) > 60 && Math.abs(q) > 1.8 * Math.abs(c.clientY - sy)) walk(q < 0 ? 1 : -1); }, { passive: true });
   root.addEventListener('pointerover', ev => { const t = ev.target.closest?.('.tag'); if (t && ev.pointerType === 'mouse') S.hot = t.dataset.k; }); root.addEventListener('pointerout', ev => { if (ev.target.closest?.('.tag')) S.hot = null; }); root.addEventListener('focusin', ev => { if (ev.target.matches('.tag')) S.hot = ev.target.dataset.k; });
   root.addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return; if (b.dataset.k) return focus(b.dataset.k); const a = b.dataset.do;
-    if (a === 'watch') go('/sky-watch'); if (a === 'prev') walk(-1); if (a === 'next') walk(1); if (a === 'all') { const k = S.focus; focus(null); tags[k].el.focus({ preventScroll: true }); S.hot = null; } if (a === 'year') goYear(); if (a === 'now') { stopYear(); const from = off, n = performance.now(); const f = t => { const q = Math.min(1, Math.max(0, t - n) / (still ? 1 : 1100)); off = from * (1 - q) ** 3; if (q === 1) off = 0; moved(); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); } if (a === 'music') { sound.on ? sound.stop() : sound.play(); paint(); }
+    const b = ev.target.closest('button'); if (!b) return; if (b.dataset.k) { if (b.closest('.list')) stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); return focus(b.dataset.k); } const a = b.dataset.do;
+    if (a === 'watch') go('/sky-watch'); if (a === 'list') { stopYear(); $('.list').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } if (a === 'prev') walk(-1); if (a === 'next') walk(1); if (a === 'all') { const k = S.focus; focus(null); tags[k].el.focus({ preventScroll: true }); S.hot = null; } if (a === 'year') goYear(); if (a === 'now') { stopYear(); const from = off, n = performance.now(); const f = t => { const q = Math.min(1, Math.max(0, t - n) / (still ? 1 : 1100)); off = from * (1 - q) ** 3; if (q === 1) off = 0; moved(); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); } if (a === 'music') { sound.on ? sound.stop() : sound.play(); paint(); }
   });
   root.addEventListener('keydown', ev => { if (!S.focus) return; if (ev.key === 'ArrowRight') walk(1); if (ev.key === 'ArrowLeft') walk(-1); if (ev.key === 'Escape') focus(null); });
   range.addEventListener('input', () => { stopYear(); off = Math.abs(+range.value) < 4 ? 0 : +range.value; S.ms = real() + off * DAY; if (Math.abs(S.ms - asked) > DAY / 2) motion(); paint(); sky?.refresh(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && sound.on) { sound.stop(); paint(); } }, { signal });
 
   motion(); paint();
-  const begin = () => { if (signal.aborted) return; try { sky = new Sky(cv, S, place, still); cv.addEventListener('webglcontextlost', plain, { once: true }); } catch (e) { console.warn('The sky is showing as a list:', e); plain(); } };
+  const begin = () => { if (signal.aborted) return; try { sky = new Sky(cv, S, place, still); if (KEYS.includes(first) && !S.focus) setTimeout(() => !signal.aborted && !S.focus && focus(first), still ? 0 : 1600); cv.addEventListener('webglcontextlost', plain, { once: true }); } catch (e) { console.warn('The sky is showing as a list:', e); plain(); } };
   function plain() { if (signal.aborted) return; stage.classList.add('plain'); KEYS.forEach(k => { const t = tags[k].el; t.removeAttribute('style'); t.insertAdjacentHTML('beforeend', `<small>${SIGNS[signOf(longitude(k, S.ms))]}</small>`); }); }
   Promise.race([document.fonts.load('600 40px "Cormorant Garamond"'), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(begin);
   const live = setInterval(() => { if (!off && !year && !document.hidden) { S.ms = real(); paint(); } }, 6e4);

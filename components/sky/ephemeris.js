@@ -26,6 +26,11 @@ function change(test, ms, step, most) {
 }
 /** The sign where each graha is strongest, then weakest, in Jyotish. */
 const DIGNITY = { sun: [0, 6], moon: [1, 7], mars: [9, 3], mercury: [5, 11], jupiter: [3, 9], venus: [11, 5], saturn: [6, 0], rahu: [1, 7], ketu: [7, 1] };
+/** The short version, for lists: degree, sign, mansion, and anything worth noting. */
+export function place(key, ms) {
+  const lon = longitude(key, ms), node = key === 'rahu' || key === 'ketu';
+  return { degree: Math.floor(lon % 30), sign: SIGNS[signOf(lon)], mansion: MANSIONS[mansionOf(lon)][0], note: [!node && speed(key, ms) < 0 && 'retrograde', ['exalted', 'debilitated'][DIGNITY[key].indexOf(signOf(lon))]].filter(Boolean).join(', ') };
+}
 /** What she needs to know about one graha at one moment. */
 export function report(key, ms) {
   const lon = longitude(key, ms), node = key === 'rahu' || key === 'ketu', lights = key === 'sun' || key === 'moon';

@@ -9,6 +9,8 @@ import { openPathQuiz } from '../components/quiz/PathQuiz';
 import { getOrganizationSchema, getWebsiteSchema } from '../lib/schema';
 import { supabase } from '../lib/supabase';
 import { calculateCosmicData } from '../utils/astrology';
+import { KEYS, place } from '../components/sky/ephemeris.js';
+import { GRAHAS } from '../components/sky/grahas.js';
 import '../components/home/home.css';
 
 type Product = { id: string; title: string; slug: string; price: number; category: string; featured_image_url: string; is_sold_out: boolean; inventory_quantity: number | null };
@@ -40,8 +42,8 @@ const fromTouch = (e: React.PointerEvent<HTMLElement>) => {
   const r = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`);
 };
-const Go: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
-  <Link to={to} className="nh-btn" onPointerEnter={fromTouch} onPointerDown={fromTouch}><span>{children}</span></Link>
+const Go: React.FC<{ to: string; gold?: boolean; children: React.ReactNode }> = ({ to, gold, children }) => (
+  <Link to={to} className={`nh-btn${gold ? ' nh-gold' : ''}`} onPointerEnter={fromTouch} onPointerDown={fromTouch}><span>{children}</span></Link>
 );
 
 const TINT: Record<string, [number[], number[]]> = {
@@ -59,7 +61,8 @@ const Home: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const sky = useMemo(() => {
     const now = new Date(), angle = MoonPhase(now), data = calculateCosmicData(now);
-    return { angle, name: PHASES[Math.round(angle / 45) % 8], lit: Math.round(Illumination(Body.Moon, now).phase_fraction * 100), mansion: data.moonNakshatra.name, full: data.nextFullMoon.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) };
+    const planets = KEYS.map(key => ({ key, ...GRAHAS[key as keyof typeof GRAHAS], ...place(key, now.getTime()) }));
+    return { planets, angle, name: PHASES[Math.round(angle / 45) % 8], lit: Math.round(Illumination(Body.Moon, now).phase_fraction * 100), mansion: data.moonNakshatra.name, full: data.nextFullMoon.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) };
   }, []);
 
   useEffect(() => {
@@ -153,7 +156,15 @@ const Home: React.FC = () => {
           <div className="nh-moon" aria-hidden="true" />
           <p className="nh-phase">{sky.name}</p>
           <p>{sky.lit}% lit, passing through {sky.mansion}. The next full moon is {sky.full}.</p>
-          <Go to="/sky-watch">Open the sky watch</Go>
+          <div className="nh-planets">
+            <h3>Where the planets are right now</h3>
+            <ul>{sky.planets.map(p => (
+              <li key={p.key}><Link to="/living-sky" state={{ graha: p.key }} style={{ '--c': p.color } as React.CSSProperties}>
+                <b>{p.name}</b><strong>{p.degree}° {p.sign}</strong>{p.note && <em>{p.note}</em>}
+              </Link></li>
+            ))}</ul>
+          </div>
+          <div className="nh-acts nh-two"><Go to="/living-sky" gold>Open the living sky</Go><Go to="/sky-watch">Open the sky watch</Go></div>
         </section>
 
         <section data-tint="forest" id="community">
