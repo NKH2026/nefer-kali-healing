@@ -4,11 +4,10 @@ import { FORMATS, type Answers, type Blog, type Match, type Path } from './confi
 
 const money = (m: Match) => m.item.price ? `${m.item.from ? 'from ' : ''}$${m.item.price.toFixed(2)}` : 'Contact us for the price';
 
-export function Picks({ picks, answers, offFormat, onOpen }: { picks: Match[]; answers: Answers; offFormat: boolean; onOpen: (slug: string) => void }) {
+export function Picks({ picks, answers, onOpen }: { picks: Match[]; answers: Answers; onOpen: (slug: string) => void }) {
   if (!picks.length) return null;
   return (
     <section className="pq-picks" aria-label="Suggestions for you">
-      {offFormat && <p className="pq-hint">Nothing in {FORMATS[answers.format as keyof typeof FORMATS].many} fits right now, but {picks.length > 1 ? 'these match' : 'this matches'} what brought you here.</p>}
       {picks.map((m, i) => {
         const f = FORMATS[m.approval.format], { item } = m;
         return (

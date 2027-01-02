@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type QuizScene from './scene';
 import { trackEvent } from '../../lib/analytics';
-import { DEFAULTS, STRAIGHT_TO_BLOGS, loadBlogs, loadConfig, loadItems, match, matchBlogs, type Answers, type Blog, type Item, type QuizConfig } from './config';
+import { DEFAULTS, kinds, loadBlogs, loadConfig, loadItems, match, matchBlogs, type Answers, type Blog, type Item, type QuizConfig } from './config';
 import { Keep, Picks, Reads } from './Results';
 import './pathQuiz.css';
 
@@ -17,21 +17,14 @@ import './pathQuiz.css';
 
 type Link = { label: string; to: string };
 
-function links(a: Answers): Link[] {
-  // Flagged or skipped: no products and no preparation or dosage guides.
-  if (a.safety !== 'no') return [
-    { label: 'Read the Wisdom articles', to: '/wisdom' },
-    { label: 'Explore the sky', to: '/sky-watch' },
-    { label: 'Join the community', to: '/community' },
-  ];
-  const all: Record<string, Link> = {
-    learn: { label: 'Open the healing library', to: '/healing-guides' },
-    shop: { label: 'See the offerings', to: '/offerings' },
-    community: { label: 'Join the community', to: '/community' },
-  };
-  const first = all[a.first] ? a.first : 'learn';
-  return [all[first], ...Object.entries(all).filter(([k]) => k !== first).map(([, v]) => v)];
-}
+const TITLES: Record<string, string> = { tea: 'Teas for you', extract: 'Extracts for you', seamoss: 'Sea moss for you', blogs: 'Blogs for you' };
+const ASK_FIRST = 'Do not use these if you are or might be pregnant. Ask a health professional first if you are breastfeeding, under 18, take medicine, or have a health condition.';
+
+/** One or two doors at the end, in case the cards were not it. */
+const links = (a: Answers): Link[] => [
+  ...(a.intent === 'cycle' ? [{ label: 'Enter the womb ritual', to: '/womb-ritual' }] : []),
+  ...(!a.format || a.format === 'blogs' ? [{ label: 'See all blogs', to: '/wisdom' }] : [{ label: 'See all offerings', to: '/offerings' }]),
+];
 
 const stopRecording = () => { try { (window as any).clarity?.('stop'); } catch { /* analytics is optional */ } };
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,13 +70,13 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
   const STEPS = config.steps;
   const welcome = step < 0, done = step >= STEPS.length, s = STEPS[step];
   const path = done ? config.paths[answers.intent] ?? config.paths.skip : null;
-  const found = done && items ? match(answers, config, items) : { picks: [], offFormat: false };
-  // They came straight here from the first question, so the safety question was never asked.
-  const quick = done && !answers.safety;
-  const reads = done ? matchBlogs(quick ? { ...answers, safety: 'no' } : answers, config, blogs) : [];
+  const quick = done && !answers.format; // came straight here from the first question
+  const picks = done && items ? match(answers, config, items) : [];
+  const reads = done && !picks.length ? matchBlogs(answers, config, blogs) : [];
+  const offered = s?.key === 'format' ? s.options.filter(([v]) => kinds(answers.intent, config, items).includes(v)) : s?.options ?? [];
   const places = done ? links(answers) : [];
   const where = useRef(-1); where.current = step;
-  const heading = welcome ? null : done ? path!.name : s.title;
+  const heading = welcome ? null : done ? (quick ? path!.name : TITLES[picks.length ? answers.format : 'blogs']) : s.title;
 
   const close = useCallback(() => {
     if (where.current < DEFAULTS.steps.length) trackEvent('quiz_close', { question: where.current + 1 });
@@ -153,7 +146,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     const h = sc.setHeadline(heading, heading ? title.current : null, headlineRoom(done || s?.hint ? 0.27 : 0.33));
     if (h && title.current) title.current.style.height = `${h}px`;
     if (STEPS[step + 1]) sc.prewarm(STEPS[step + 1].title);
-    if (step === STEPS.length - 1) sc.prewarm(config.paths[answers.intent]?.name || '');
+    if (step === STEPS.length - 1) ['tea', 'extract', 'blogs'].forEach(k => sc.prewarm(TITLES[k]));
   }, [open, mode, step, heading]);
   useEffect(() => { if (open && done) trackEvent('quiz_complete'); }, [open, done]);
 
@@ -186,7 +179,7 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
     timer.current = window.setTimeout(() => {
       if (then) return then();
       if (step >= 0) setAnswers(a => ({ ...a, [STEPS[step].key]: value }));
-      setStep(n => step === 0 && STRAIGHT_TO_BLOGS.includes(value) ? STEPS.length : n + 1); setPicked(null);
+      setStep(n => step === 0 && kinds(value, config, items).length === 1 ? STEPS.length : n + 1); setPicked(null);
     }, reduced() ? 0 : 900);
   };
 
@@ -226,22 +219,16 @@ export default function PathQuiz({ onNavigate, home = false, path: path0 = '' }:
           ? <h2 className="pq-lead" id="pq-title" ref={title} tabIndex={-1}>Find what’s calling you</h2>
           : <h2 className="pq-title" id="pq-title" ref={title} tabIndex={-1}>{heading}</h2>}
         {!welcome && !done && s.hint && <p className="pq-hint">{s.hint}</p>}
-        {done && <p className="pq-hint">{path!.why}</p>}
-        {quick && <p className="pq-hint">These are for learning, not medical advice. Please talk with a health professional before taking any herbs.</p>}
-        {done && !quick && answers.safety !== 'no' && (
-          <p className="pq-hint">Please talk with a health professional before taking any herbs. These places don’t involve taking anything.</p>
-        )}
-        {done && answers.first !== 'shop' && <Reads blogs={reads} onOpen={slug => go(`/wisdom/${slug}`, 'article')} />}
-        {done && <Picks {...found} answers={answers} onOpen={slug => go(`/offerings/${slug}`, 'product')} />}
-        {done && answers.first === 'shop' && <Reads blogs={reads} onOpen={slug => go(`/wisdom/${slug}`, 'article')} />}
-        <div className={`pq-options${!welcome && !done && s.options.length > 3 ? ' pq-grid' : ''}`}>
+        {done && <p className="pq-hint">{quick ? path!.why : picks.length ? ASK_FIRST : 'These are for learning, not medical advice.'} {!picks.length && 'Please talk with a health professional before taking any herbs.'}</p>}
+        {done && <Picks picks={picks} answers={answers} onOpen={slug => go(`/offerings/${slug}`, 'product')} />}
+        {done && <Reads blogs={reads} onOpen={slug => go(`/wisdom/${slug}`, 'article')} />}
+        <div className={`pq-options${!welcome && !done && offered.length > 3 ? ' pq-grid' : ''}`}>
           {welcome && option('start', 'Find my path', 0)}
-          {!welcome && !done && s.options.map(([v, l], i) => option(v, l, i))}
+          {!welcome && !done && offered.map(([v, l], i) => option(v, l, i))}
           {done && places.map((l, i) => option(l.to, l.label, i, () => go(l.to, 'page')))}
         </div>
-        {!welcome && !done && s.key !== 'safety' && <button className="pq-small pq-again" onClick={skip} disabled={!!picked}>Skip this question</button>}
-        {quick && <button className="pq-small pq-again" onClick={() => setStep(1)}>Keep going to see offerings too</button>}
-        {done && <Keep path={path!} picks={found.picks} blogs={reads} links={places} />}
+        {!welcome && !done && s.key !== 'format' && <button className="pq-small pq-again" onClick={skip} disabled={!!picked}>Skip this question</button>}
+        {done && <Keep path={path!} picks={picks} blogs={reads} links={places} />}
         {done && <button className="pq-small pq-again" onClick={restart}>Clear my answers and start over</button>}
       </div>
     </div>

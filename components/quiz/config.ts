@@ -12,9 +12,9 @@ export type Format = 'tea' | 'extract' | 'seamoss' | 'journal';
 /** One product's sign-off. `label` is the ingredient and warning text that was reviewed. */
 export type Approval = { on: boolean; format: Format; intents: string[]; why: string; care: string; label?: string };
 export type QuizConfig = { version: number; steps: Step[]; paths: Record<string, Path>; products: Record<string, Approval>; blogs: Record<string, BlogPick> };
-export type Blog = { slug: string; title: string; image: string; excerpt: string };
-/** Who a blog is suggested to. `everyone` also shows it to people the safety question holds products back from. */
-export type BlogPick = { intents: string[]; everyone: boolean };
+export type Blog = { slug: string; title: string; image: string; excerpt: string; category: string };
+/** Who a blog is suggested to. */
+export type BlogPick = { intents: string[] };
 export type Item = {
   id: string; left: number; slug: string; name: string; title: string; image: string; price: number; from: boolean; inStock: boolean; digital: boolean;
   ingredients: string; warnings: string; use: string; category: string; order: number;
@@ -37,13 +37,7 @@ const STEPS: Step[] = [
   { key: 'level', title: 'New to herbs?', options: [
     ['new', 'Just beginning'], ['some', 'I use them sometimes'], ['deep', 'They are part of my life']] },
   { key: 'format', title: 'What calls to you?', options: [
-    ['tea', 'Teas'], ['extract', 'Extracts'], ['seamoss', 'Sea moss'],
-    ['journal', 'Journals and guides'], ['open', 'Surprise me']] },
-  { key: 'first', title: 'Where to first?', options: [
-    ['learn', 'Learn something'], ['shop', 'Look at offerings'], ['community', 'Join the community']] },
-  { key: 'safety', title: 'Quick safety check',
-    hint: 'Are you pregnant or breastfeeding, taking medicine, under 18, or living with allergies or a health condition?',
-    options: [['no', 'No, none of these'], ['yes', 'Yes or not sure'], ['skip', 'I’d rather not say']] },
+    ['tea', 'Teas'], ['extract', 'Extracts'], ['seamoss', 'Sea moss'], ['blogs', 'Blogs']] },
 ];
 
 export const DEFAULTS: QuizConfig = {
@@ -85,13 +79,13 @@ export function merge(saved: any): QuizConfig {
     version: Number(saved?.version) || 0,
     steps: STEPS.map(s => {
       const o = saved?.steps?.find?.((x: any) => x?.key === s.key);
-      if (!o || s.key === 'safety') return s; // the safety question is fixed
+      if (!o) return s;
       return { ...s, title: str(o.title, s.title), options: s.options.map(([v, l]) => [v, str(o.options?.find?.((x: any) => x?.[0] === v)?.[1], l)] as [string, string]) };
     }),
     paths: Object.fromEntries(Object.entries(DEFAULTS.paths).map(([k, p]) => [k, { name: str(saved?.paths?.[k]?.name, p.name), why: str(saved?.paths?.[k]?.why, p.why) }])),
     products: saved?.products && typeof saved.products === 'object' ? saved.products : DEFAULTS.products,
     blogs: Object.fromEntries(Object.entries<any>(saved?.blogs && typeof saved.blogs === 'object' ? saved.blogs : {})
-      .map(([slug, b]) => [slug, { intents: Array.isArray(b?.intents) ? b.intents : [], everyone: b?.everyone === true }])),
+      .map(([slug, b]) => [slug, { intents: Array.isArray(b?.intents) ? b.intents : [] }])),
   };
 }
 
@@ -124,9 +118,9 @@ export async function loadItems(): Promise<Item[]> {
 
 /** Every published blog, newest first. Like the products, they are all fetched at once. */
 export async function loadBlogs(): Promise<Blog[]> {
-  const { data, error } = await supabase.from('blog_posts').select('slug,title,excerpt,cover_image_url').eq('published', true).order('created_at', { ascending: false });
+  const { data, error } = await supabase.from('blog_posts').select('slug,title,excerpt,cover_image_url,category').eq('published', true).order('created_at', { ascending: false });
   if (error) throw error;
-  return (data as any[]).map(b => ({ slug: b.slug, title: b.title, image: b.cover_image_url || '', excerpt: text(b.excerpt) }));
+  return (data as any[]).map(b => ({ slug: b.slug, title: b.title, image: b.cover_image_url || '', excerpt: text(b.excerpt), category: b.category || '' }));
 }
 
 /** Why a product can't be suggested, in words an admin can act on. Empty means it is ready. */
@@ -143,23 +137,27 @@ export function problem(i: Item, a: Approval | undefined): string {
 
 export type Match = { item: Item; approval: Approval };
 
-/** Plain rules, same answers in, same results out. Safety, approval and stock come before everything. */
-export function match(a: Answers, c: QuizConfig, items: Item[]): { picks: Match[]; offFormat: boolean } {
-  if (a.safety !== 'no') return { picks: [], offFormat: false };
-  const ok = items.filter(i => !problem(i, c.products[i.slug]))
+/** Plain rules, same answers in, same results out. Approval and stock come before everything. */
+export function match(a: Answers, c: QuizConfig, items: Item[]): Match[] {
+  return items.filter(i => !problem(i, c.products[i.slug]))
     .map(item => ({ item, approval: c.products[item.slug] }))
-    .filter(m => a.intent === 'skip' || m.approval.intents.includes(a.intent));
-  const chosen = a.format in FORMATS, same = ok.filter(m => m.approval.format === a.format);
-  return { picks: (same.length ? same : ok).slice(0, 3), offFormat: chosen && !same.length && ok.length > 0 };
+    .filter(m => m.approval.format === a.format && (a.intent === 'skip' || m.approval.intents.includes(a.intent)));
 }
 
-export const MOST_BLOGS = 3;
-/** These answers to the first question go straight to the blogs, and show every one that is ticked. No products are shown, because the safety question was not asked. */
+/** These answers to the first question go straight to every blog that is ticked for them. */
 export const STRAIGHT_TO_BLOGS = ['spirit', 'herbs'];
-/** Blogs an admin chose for this interest. Articles about herbs stay hidden unless the safety answer is "no". */
+
+/** What to offer at "What calls to you?": only what is in stock and approved for this interest, and always the blogs. Sea moss belongs to daily nourishment. */
+export const kinds = (intent: string, c: QuizConfig, items: Item[] | null): string[] =>
+  STRAIGHT_TO_BLOGS.includes(intent) ? ['blogs']
+    : ['tea', 'extract', ...(intent === 'nourish' ? ['seamoss'] : [])].filter(format => !items || match({ intent, format }, c, items).length).concat('blogs');
+
+/** Holistic health blogs are found by their category, so a new one joins the quiz as soon as it is published. */
+export const aboutHealth = (b: Blog) => /heal|womb|herb|holistic|wellness/i.test(b.category);
 export function matchBlogs(a: Answers, c: QuizConfig, blogs: Blog[]): Blog[] {
-  return blogs.filter(b => {
-    const p = c.blogs[b.slug];
-    return !!p?.intents.length && (a.safety === 'no' || p.everyone) && (a.intent === 'skip' || p.intents.includes(a.intent));
-  }).slice(0, STRAIGHT_TO_BLOGS.includes(a.intent) ? undefined : MOST_BLOGS);
+  const ticked = (b: Blog) => !!c.blogs[b.slug]?.intents.includes(a.intent);
+  if (STRAIGHT_TO_BLOGS.includes(a.intent)) return blogs.filter(ticked);
+  const womb = (b: Blog) => /womb/i.test(b.category), first = a.intent === 'cycle' ? womb : (b: Blog) => !womb(b);
+  const all = blogs.filter(b => aboutHealth(b) || ticked(b));
+  return [...all.filter(first), ...all.filter(b => !first(b))];
 }
