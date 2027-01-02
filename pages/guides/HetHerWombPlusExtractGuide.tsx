@@ -159,15 +159,6 @@ export default function HetHerWombPlusExtractGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Het Her Womb PLUS
                             </Link>
-                            <a
-                                href="/guides/het-her-womb-plus-extract.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-emerald-600 via-amber-600 to-pink-600 hover:from-emerald-500 hover:via-amber-500 hover:to-pink-500 border border-emerald-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-amber-900/50"
-                            >
-                                <Droplets className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Orí Yèyé O Welcome Message */}
@@ -400,16 +391,6 @@ export default function HetHerWombPlusExtractGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="/guides/het-her-womb-plus-extract.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 mt-8 bg-gradient-to-r from-emerald-600 via-amber-600 to-pink-600 hover:from-emerald-500 hover:via-amber-500 hover:to-pink-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-amber-900/50"
-                        >
-                            <Droplets className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

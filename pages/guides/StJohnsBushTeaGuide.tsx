@@ -97,15 +97,6 @@ export default function StJohnsBushTeaGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop St. John's Bush
                             </Link>
-                            <a
-                                href="/guides/st-johns-bush-guide.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-red-900/50 to-rose-900/50 hover:from-red-800/50 hover:to-rose-800/50 border border-red-500/30 text-red-100 rounded-xl font-semibold transition-all duration-300"
-                            >
-                                <Leaf className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Product Image */}
@@ -305,16 +296,6 @@ export default function StJohnsBushTeaGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="/guides/st-johns-bush-guide.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 mt-8 bg-gradient-to-r from-red-700 to-rose-700 hover:from-red-600 hover:to-rose-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-red-900/50"
-                        >
-                            <Leaf className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

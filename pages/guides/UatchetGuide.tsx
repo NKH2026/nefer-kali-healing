@@ -111,15 +111,6 @@ export default function UatchetGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Uatchet Tincture
                             </Link>
-                            <a
-                                href="/guides/uatchet-tincture.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-gray-700 to-slate-600 hover:from-gray-600 hover:to-slate-500 border border-gray-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-gray-900/50"
-                            >
-                                <Droplets className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Ganesha Welcome Message */}
@@ -318,16 +309,6 @@ export default function UatchetGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="/guides/uatchet-tincture.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 mt-8 bg-gradient-to-r from-gray-700 to-slate-600 hover:from-gray-600 hover:to-slate-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-gray-900/50"
-                        >
-                            <Droplets className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

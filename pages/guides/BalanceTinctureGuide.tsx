@@ -164,15 +164,6 @@ export default function BalanceTinctureGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Balance Tincture
                             </Link>
-                            <a
-                                href="/guides/balance-tincture.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 via-yellow-500 to-amber-500 hover:from-blue-500 hover:via-yellow-400 hover:to-amber-400 border border-blue-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-blue-900/50"
-                            >
-                                <Droplets className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Ma'at Welcome Message */}
@@ -419,16 +410,6 @@ export default function BalanceTinctureGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="/guides/balance-tincture.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 mt-8 bg-gradient-to-r from-blue-600 via-yellow-500 to-amber-500 hover:from-blue-500 hover:via-yellow-400 hover:to-amber-400 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-blue-900/50"
-                        >
-                            <Droplets className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

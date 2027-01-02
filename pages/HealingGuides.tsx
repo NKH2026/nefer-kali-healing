@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { FileText, ExternalLink, BookOpen, Download } from 'lucide-react';
+import { FileText, BookOpen } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 
@@ -7,15 +7,11 @@ import gsap from 'gsap';
 interface GuideCardProps {
     title: string;
     description: string;
-    pdfUrl: string;
-    pdfUrl2?: string; // Optional second PDF (e.g., Spirits version)
-    pdfLabel?: string; // Label for first PDF (e.g., "Glycerin")
-    pdfLabel2?: string; // Label for second PDF (e.g., "Spirits")
     webUrl?: string; // Optional link to web page version
     image?: string;
 }
 
-const GuideCard: React.FC<GuideCardProps> = ({ title, description, pdfUrl, pdfUrl2, pdfLabel, pdfLabel2, webUrl, image }) => {
+const GuideCard: React.FC<GuideCardProps> = ({ title, description, webUrl, image }) => {
     return (
         <div className="guide-card group relative bg-gradient-to-b from-[#1a1a1a] to-[#0f0f0f] rounded-xl border border-white/10 overflow-hidden hover:border-[#D4AF37]/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)]">
             {/* Image */}
@@ -53,26 +49,6 @@ const GuideCard: React.FC<GuideCardProps> = ({ title, description, pdfUrl, pdfUr
                             Read Online
                         </Link>
                     )}
-                    <a
-                        href={pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 border border-[#D4AF37]/50 text-[#D4AF37] text-xs uppercase tracking-widest rounded hover:bg-[#D4AF37] hover:text-black transition-all duration-300"
-                    >
-                        <Download className="w-3 h-3" />
-                        {pdfLabel ? `${pdfLabel} PDF` : 'Download PDF'}
-                    </a>
-                    {pdfUrl2 && (
-                        <a
-                            href={pdfUrl2}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 border border-red-500/50 text-red-400 text-xs uppercase tracking-widest rounded hover:bg-red-600 hover:text-white transition-all duration-300"
-                        >
-                            <Download className="w-3 h-3" />
-                            {pdfLabel2 ? `${pdfLabel2} PDF` : 'Download PDF 2'}
-                        </a>
-                    )}
                 </div>
             </div>
         </div>
@@ -90,29 +66,12 @@ const TABS: { key: TabKey; label: string }[] = [
     { key: 'herbal-teas', label: 'Herbal Teas' },
 ];
 
-// PDF URLs from Wix
-const PDF_URLS = {
-    seaMoss: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_d917c9f1e11842dba8318018424f1e49.pdf',
-    hetHerWombPlusTea: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_eaf6e8fe6b2a4bc88d16d01e4acaa194.pdf',
-    stJohnsBush: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_fd8184afb85e44c0b9e0778a176b54f1.pdf',
-    creosote: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_a75e97e472774986ab978cae62bf6354.pdf',
-    dreamElixir: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_0fdb8ea3ea2f43d5b035e1e3518152ec.pdf',
-    uatchet: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_5d2fb623546f4baaa385570c869e2b3d.pdf',
-    gullyRoot: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_1232ffa900f842d79ec44e882b39f1eb.pdf',
-    cashewBark: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_8105d848bf154b28ba3046057afce29b.pdf',
-    hetHerWombPlus: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_448c90ac8399476596c95f4440fec48c.pdf',
-    balance: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_8f45f898fd1e4155a4a2cd081884b2d0.pdf',
-    rohini: '/guides/rohini-tincture.pdf',
-    hetHerWomb: 'https://www.neferkalihealing.org/_files/ugd/7a4df9_391b2b27eb904507a7f5ec93fb5b8a7b.pdf',
-};
-
 // Guide data organized by category
 const GUIDES: Record<TabKey, GuideCardProps[]> = {
     'sea-moss': [
         {
             title: 'Sea Moss Guide',
             description: 'Discover the nutrient-rich power of St. Lucian Sea Moss. Learn preparation methods, benefits of each variety, and how to incorporate this oceanic superfood into your daily wellness ritual.',
-            pdfUrl: '/guides/sea-moss-guide.pdf',
             webUrl: '/guides/sea-moss',
             image: '/guides/sea-moss-product.png',
         },
@@ -121,14 +80,12 @@ const GUIDES: Record<TabKey, GuideCardProps[]> = {
         {
             title: 'Het Her Womb PLUS Tea',
             description: 'A sacred blend designed to nourish and support the feminine essence. Brewing instructions and holistic benefits for womb wellness.',
-            pdfUrl: PDF_URLS.hetHerWombPlusTea,
             webUrl: '/guides/het-her-womb-plus-tea',
             image: '/guides/het-her-womb-plus-tea-product.png',
         },
         {
             title: 'St. John\'s Bush Tea',
             description: 'Traditional Caribbean healing tea with centuries of medicinal wisdom. Learn the proper preparation and therapeutic uses.',
-            pdfUrl: PDF_URLS.stJohnsBush,
             webUrl: '/guides/st-johns-bush-tea',
             image: '/guides/st-johns-bush-tea-product.jpg',
         },
@@ -137,35 +94,30 @@ const GUIDES: Record<TabKey, GuideCardProps[]> = {
         {
             title: 'Creosote Extract',
             description: 'Also known as Chaparral, this powerful desert plant extract carries ancient healing properties. Usage guide and dosage information.',
-            pdfUrl: '/guides/creosote-bush.pdf',
             webUrl: '/guides/creosote-bush',
             image: '/guides/creosote-product.png',
         },
         {
             title: 'Dream Elixir',
             description: 'Unlock the messages of your subconscious. This mystical blend supports lucid dreaming and restful sleep patterns.',
-            pdfUrl: '/guides/dream-elixir.pdf',
             webUrl: '/guides/dream-elixir',
             image: '/guides/dream-elixir-product.jpg',
         },
         {
             title: 'Uatchet Extract',
             description: 'Named after the ancient Egyptian serpent goddess of protection. A powerful herbal ally for your wellness journey.',
-            pdfUrl: '/guides/uatchet-tincture.pdf',
             webUrl: '/guides/uatchet',
             image: '/guides/uatchet-product.jpg',
         },
         {
             title: 'Gully Root Extract',
             description: 'Caribbean folk medicine treasure known for its cleansing and restorative properties. Complete usage instructions.',
-            pdfUrl: '/guides/gully-root.pdf',
             webUrl: '/guides/gully-root',
             image: '/guides/gully-root-product.png',
         },
         {
             title: 'Cashew Bark Extract',
             description: 'Traditional herbal remedy with powerful healing compounds. Learn safe usage and preparation methods.',
-            pdfUrl: '/guides/cashew-bark.pdf',
             webUrl: '/guides/cashew-bark',
             image: '/guides/cashew-bark-product.png',
         },
@@ -174,21 +126,18 @@ const GUIDES: Record<TabKey, GuideCardProps[]> = {
         {
             title: 'Het Her Womb PLUS',
             description: 'This sacred formula channels the wisdom of Het-Heru, also known as Oshun in the Ifa tradition. Herbal support for each phase of your moon rhythm.',
-            pdfUrl: PDF_URLS.hetHerWombPlus,
             webUrl: '/guides/het-her-womb-plus-extract',
             image: '/guides/sacred-cycle-collection.jpg',
         },
         {
             title: 'Balance',
             description: 'Find your equilibrium with this carefully crafted herbal formula. Supports hormonal harmony and emotional wellness.',
-            pdfUrl: PDF_URLS.balance,
             webUrl: '/guides/balance-tincture',
             image: '/guides/sacred-cycle-collection.jpg',
         },
         {
             title: 'Rohini',
             description: 'Named after the lunar mansion of abundance and growth. Nurturing support for feminine vitality.',
-            pdfUrl: PDF_URLS.rohini,
             webUrl: '/guides/rohini-tincture',
             image: '/guides/sacred-cycle-collection.jpg',
         },
@@ -197,31 +146,24 @@ const GUIDES: Record<TabKey, GuideCardProps[]> = {
         {
             title: 'Het Her Womb',
             description: 'Sacred womb care formula. Choose Glycerin (alcohol-free) or Spirits base.',
-            pdfUrl: '/guides/het-her-womb-glycerin.pdf',
-            pdfLabel: 'Glycerin',
-            pdfUrl2: '/guides/het-her-womb-spirits.pdf',
-            pdfLabel2: 'Spirits',
             webUrl: '/guides/het-her-womb-tincture',
             image: '/guides/het-her-womb-product.png',
         },
         {
             title: 'Balance Extract',
             description: 'Liquid herbal support for maintaining hormonal equilibrium. Dosage and usage guide included.',
-            pdfUrl: PDF_URLS.balance,
             webUrl: '/guides/balance-tincture',
             image: '/guides/balance-product.png',
         },
         {
             title: 'Rohini Extract',
             description: 'Nourishing womb care extract to support your sacred feminine energy. Complete usage instructions.',
-            pdfUrl: PDF_URLS.rohini,
             webUrl: '/guides/rohini-tincture',
             image: '/guides/rohini-product.png',
         },
         {
             title: 'Het Her Womb PLUS Extract',
             description: 'Enhanced formula for deeper womb healing support. Advanced practices and ritual suggestions.',
-            pdfUrl: PDF_URLS.hetHerWombPlus,
             webUrl: '/guides/het-her-womb-plus-extract',
             image: '/guides/het-her-womb-plus-product.jpg',
         },

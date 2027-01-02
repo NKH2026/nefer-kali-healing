@@ -1,4 +1,126 @@
 {
+    "redirects": [
+        {
+            "source": "/guides/balance-tincture.pdf",
+            "destination": "/guides/balance-tincture",
+            "permanent": false
+        },
+        {
+            "source": "/guides/cashew-bark.pdf",
+            "destination": "/guides/cashew-bark",
+            "permanent": false
+        },
+        {
+            "source": "/guides/creosote-bush.pdf",
+            "destination": "/guides/creosote-bush",
+            "permanent": false
+        },
+        {
+            "source": "/guides/dream-elixir.pdf",
+            "destination": "/guides/dream-elixir",
+            "permanent": false
+        },
+        {
+            "source": "/guides/gully-root.pdf",
+            "destination": "/guides/gully-root",
+            "permanent": false
+        },
+        {
+            "source": "/guides/het-her-womb-glycerin.pdf",
+            "destination": "/guides/het-her-womb-tincture",
+            "permanent": false
+        },
+        {
+            "source": "/guides/het-her-womb-spirits.pdf",
+            "destination": "/guides/het-her-womb-tincture",
+            "permanent": false
+        },
+        {
+            "source": "/guides/het-her-womb-plus-extract.pdf",
+            "destination": "/guides/het-her-womb-plus-extract",
+            "permanent": false
+        },
+        {
+            "source": "/guides/rohini-tincture.pdf",
+            "destination": "/guides/rohini-tincture",
+            "permanent": false
+        },
+        {
+            "source": "/guides/sea-moss-guide.pdf",
+            "destination": "/guides/sea-moss",
+            "permanent": false
+        },
+        {
+            "source": "/guides/st-johns-bush-guide.pdf",
+            "destination": "/guides/st-johns-bush-tea",
+            "permanent": false
+        },
+        {
+            "source": "/guides/uatchet-tincture.pdf",
+            "destination": "/guides/uatchet",
+            "permanent": false
+        },
+        {
+            "source": "/guides/:file(Het.*\\.pdf)",
+            "destination": "/guides/het-her-womb-plus-tea",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_d917c9f1e11842dba8318018424f1e49.pdf",
+            "destination": "/guides/sea-moss",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_eaf6e8fe6b2a4bc88d16d01e4acaa194.pdf",
+            "destination": "/guides/het-her-womb-plus-tea",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_fd8184afb85e44c0b9e0778a176b54f1.pdf",
+            "destination": "/guides/st-johns-bush-tea",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_a75e97e472774986ab978cae62bf6354.pdf",
+            "destination": "/guides/creosote-bush",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_0fdb8ea3ea2f43d5b035e1e3518152ec.pdf",
+            "destination": "/guides/dream-elixir",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_5d2fb623546f4baaa385570c869e2b3d.pdf",
+            "destination": "/guides/uatchet",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_1232ffa900f842d79ec44e882b39f1eb.pdf",
+            "destination": "/guides/gully-root",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_8105d848bf154b28ba3046057afce29b.pdf",
+            "destination": "/guides/cashew-bark",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_448c90ac8399476596c95f4440fec48c.pdf",
+            "destination": "/guides/het-her-womb-plus-extract",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_8f45f898fd1e4155a4a2cd081884b2d0.pdf",
+            "destination": "/guides/balance-tincture",
+            "permanent": false
+        },
+        {
+            "source": "/_files/ugd/7a4df9_391b2b27eb904507a7f5ec93fb5b8a7b.pdf",
+            "destination": "/guides/het-her-womb-tincture",
+            "permanent": false
+        }
+    ],
     "rewrites": [
         {
             "source": "/:path*",

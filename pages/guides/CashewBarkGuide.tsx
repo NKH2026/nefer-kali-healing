@@ -106,15 +106,6 @@ export default function CashewBarkGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Cashew Bark
                             </Link>
-                            <a
-                                href="/guides/cashew-bark.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-amber-700 to-orange-600 hover:from-amber-600 hover:to-orange-500 border border-amber-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-amber-900/50"
-                            >
-                                <Droplets className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Welcome Message */}
@@ -307,16 +298,6 @@ export default function CashewBarkGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="/guides/cashew-bark.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 mt-8 bg-gradient-to-r from-amber-700 to-orange-600 hover:from-amber-600 hover:to-orange-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-amber-900/50"
-                        >
-                            <Droplets className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

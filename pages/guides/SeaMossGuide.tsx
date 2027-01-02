@@ -151,15 +151,6 @@ export default function SeaMossGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Sea Moss
                             </Link>
-                            <a
-                                href="/guides/sea-moss-guide.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 border border-cyan-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-cyan-900/50"
-                            >
-                                <Download className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Alafia Welcome Message */}
@@ -438,15 +429,6 @@ export default function SeaMossGuide() {
                         </div>
 
                         {/* Download Button */}
-                        <a
-                            href="/guides/sea-moss-guide.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-cyan-900/50"
-                        >
-                            <Download className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

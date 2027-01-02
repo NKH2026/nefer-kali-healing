@@ -48,7 +48,7 @@ const hetHerWombFAQs = [
     },
     {
         question: 'When should you take Het Her Womb PLUS Tea?',
-        answer: 'Take after ovulation for 14-16 days, leading up to and throughout menstruation. Steep 1-2 teaspoons in 8-10 oz of hot water for 15-30 minutes. Can be taken for 30 consecutive days only once a year for a womb detox.'
+        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Steep 1-2 teaspoons in 8-10 oz of hot water for 15-30 minutes. Can be taken for 30 consecutive days only once a year for a womb detox.'
     },
     {
         question: 'Is St Johns Bush the same as St Johns Wort?',
@@ -143,15 +143,6 @@ export default function HetHerWombPlusTeaGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Het Her Womb Tea
                             </Link>
-                            <a
-                                href="https://www.neferkalihealing.org/_files/ugd/7a4df9_eaf6e8fe6b2a4bc88d16d01e4acaa194.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-amber-600 to-pink-600 hover:from-amber-500 hover:to-pink-500 border border-amber-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-amber-900/50"
-                            >
-                                <Flower2 className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Orí Yèyé O Welcome Message */}
@@ -249,8 +240,9 @@ export default function HetHerWombPlusTeaGuide() {
                             </div>
                             <h2 className="text-2xl md:text-3xl font-bold text-amber-200">When to Take Het Her Womb PLUS</h2>
                             <p className="text-pink-200/70 mt-2 md:mt-3 max-w-2xl mx-auto text-sm md:text-base">
-                                Take after <span className="text-amber-300 font-semibold">Ovulation</span> for 14-16 days,
-                                leading up to and <span className="text-pink-300 font-semibold">throughout menstruation</span>.
+                                Start at the beginning of your <span className="text-amber-300 font-semibold">luteal phase</span>, after ovulation.
+                                Stop around <span className="text-amber-300 font-semibold">day 2 or 3</span> of your period. Every cycle is different, so these days are a guide.
+                                If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant.
                             </p>
                         </div>
 
@@ -317,16 +309,6 @@ export default function HetHerWombPlusTeaGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="https://www.neferkalihealing.org/_files/ugd/7a4df9_eaf6e8fe6b2a4bc88d16d01e4acaa194.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-6 md:px-8 py-3 md:py-4 mt-6 md:mt-8 bg-gradient-to-r from-amber-600 to-pink-600 hover:from-amber-500 hover:to-pink-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-amber-900/50 text-sm md:text-base"
-                        >
-                            <Flower2 className="w-4 h-4 md:w-5 md:h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

@@ -111,15 +111,6 @@ export default function DreamElixirGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Dream Elixir
                             </Link>
-                            <a
-                                href="/guides/dream-elixir.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-indigo-700 to-purple-600 hover:from-indigo-600 hover:to-purple-500 border border-indigo-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-indigo-900/50"
-                            >
-                                <Droplets className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Auset Welcome Message */}
@@ -377,16 +368,6 @@ export default function DreamElixirGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="/guides/dream-elixir.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 mt-8 bg-gradient-to-r from-indigo-700 to-purple-600 hover:from-indigo-600 hover:to-purple-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-indigo-900/50"
-                        >
-                            <Droplets className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 

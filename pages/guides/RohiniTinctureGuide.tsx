@@ -175,15 +175,6 @@ export default function RohiniTinctureGuide() {
                                 <ShoppingBag className="w-5 h-5" />
                                 Shop Rohini Tincture
                             </Link>
-                            <a
-                                href="/guides/rohini-tincture.pdf"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 hover:from-pink-400 hover:via-rose-300 hover:to-amber-200 border border-pink-500/30 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-pink-900/50"
-                            >
-                                <Droplets className="w-5 h-5" />
-                                View PDF Guide
-                            </a>
                         </div>
 
                         {/* Prajapati Welcome Message */}
@@ -445,16 +436,6 @@ export default function RohiniTinctureGuide() {
                             </div>
                         </div>
 
-                        {/* View PDF Button */}
-                        <a
-                            href="/guides/rohini-tincture.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-8 py-4 mt-8 bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 hover:from-pink-400 hover:via-rose-300 hover:to-amber-200 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-pink-900/50"
-                        >
-                            <Droplets className="w-5 h-5" />
-                            View Full PDF Guide
-                        </a>
                     </div>
                 </section>
 
