@@ -44,7 +44,7 @@ const hetHerWombExtractFAQs = [
     },
     {
         question: 'When should you take Het Her Womb PLUS Extract?',
-        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Take 0.5-2 mL daily under the tongue or in room temperature water. Can be taken for 30 consecutive days once a year for a complete womb detox.'
+        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Take 1-2 mL daily under the tongue or in room temperature water. Can be taken for 30 consecutive days once a year for a complete womb detox.'
     },
     {
         question: 'Is St Johns Bush the same as St Johns Wort?',
@@ -332,7 +332,7 @@ export default function HetHerWombPlusExtractGuide() {
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-emerald-400 flex-shrink-0">•</span>
-                                        <span>Take <span className="text-emerald-300 font-semibold whitespace-nowrap">0.5 - 2 mL</span> daily</span>
+                                        <span>Take <span className="text-emerald-300 font-semibold whitespace-nowrap">1 - 2 mL</span> daily</span>
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-emerald-400 flex-shrink-0">•</span>

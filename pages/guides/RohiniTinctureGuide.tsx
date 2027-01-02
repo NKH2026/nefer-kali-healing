@@ -47,7 +47,7 @@ const rohiniTinctureFAQs = [
     },
     {
         question: 'When should I take Rohini Tincture in my cycle?',
-        answer: 'Take Rohini Tincture from Day 3 of menstruation until a few days before ovulation. This is during the follicular phase when eggs are developing. Take 0.5-1 mL daily under the tongue or in room temperature water.'
+        answer: 'Take Rohini Tincture from Day 3 of menstruation until a few days before ovulation. This is during the follicular phase when eggs are developing. Take 0.5-2 mL daily under the tongue or in room temperature water.'
     },
     {
         question: 'What is the difference between Rohini and Balance Tinctures?',
@@ -381,7 +381,7 @@ export default function RohiniTinctureGuide() {
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-pink-400 flex-shrink-0">•</span>
-                                        <span>Take <span className="text-pink-300 font-semibold whitespace-nowrap">0.5 - 1 mL</span> daily</span>
+                                        <span>Take <span className="text-pink-300 font-semibold whitespace-nowrap">0.5 - 2 mL</span> daily</span>
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-pink-400 flex-shrink-0">•</span>

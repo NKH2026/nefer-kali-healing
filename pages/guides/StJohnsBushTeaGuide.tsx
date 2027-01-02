@@ -242,15 +242,15 @@ export default function StJohnsBushTeaGuide() {
                                 <ul className="space-y-3 text-red-100/80 text-sm sm:text-base">
                                     <li className="flex items-start gap-2">
                                         <span className="text-red-400 flex-shrink-0">1.</span>
-                                        <span>Use <span className="text-red-300 font-semibold whitespace-nowrap">2 tablespoons</span> of the herb</span>
+                                        <span>Use <span className="text-red-300 font-semibold whitespace-nowrap">1 tablespoon</span> of the herb for each cup</span>
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-red-400 flex-shrink-0">2.</span>
-                                        <span>Steep in <span className="text-red-300 font-semibold whitespace-nowrap">1-2 cups</span> of boiling water</span>
+                                        <span>Pour <span className="text-red-300 font-semibold whitespace-nowrap">hot water</span> over it and cover</span>
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-red-400 flex-shrink-0">3.</span>
-                                        <span>Simmer for <span className="text-red-300 font-semibold whitespace-nowrap">15-20 minutes</span></span>
+                                        <span>Steep for <span className="text-red-300 font-semibold whitespace-nowrap">15-30 minutes</span></span>
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <span className="text-red-400 flex-shrink-0">4.</span>
