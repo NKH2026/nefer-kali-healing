@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Body, Illumination, MoonPhase } from 'astronomy-engine';
 import SEOHead from '../components/SEOHead';
+import WombPreview from '../components/home/WombPreview';
 import Newsletter from '../components/home/Newsletter';
 import type HomeScene from '../components/home/homeScene';
 import { openPathQuiz } from '../components/quiz/PathQuiz';
@@ -44,6 +45,7 @@ const Go: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children 
 );
 
 const TINT: Record<string, [number[], number[]]> = {
+  womb: [[0.1, 0.02, 0.2], [0.05, 0.015, 0.16]],
   night: [[0, 0, 0], [0.012, 0.01, 0.004]], amber: [[0.15, 0.1, 0.025], [0.05, 0.06, 0.03]], olive: [[0.2, 0.15, 0.03], [0.02, 0.13, 0.09]],
   leaf: [[0.03, 0.12, 0.05], [0.08, 0.07, 0.06]], deep: [[0.015, 0.03, 0.1], [0.03, 0.02, 0.08]], forest: [[0.02, 0.15, 0.1], [0.03, 0.07, 0.18]],
   oxblood: [[0.2, 0.1, 0.02], [0.2, 0.03, 0.04]], indigo: [[0.06, 0.05, 0.2], [0.12, 0.03, 0.17]],
@@ -118,6 +120,11 @@ const Home: React.FC = () => {
               <li key={name}><Link to={to} onPointerEnter={fromTouch} onPointerDown={fromTouch}><b>{name}</b><span>{line}</span></Link></li>
             ))}
           </ul>
+        </section>
+
+        <section data-tint="womb" id="womb" className="nh-wombs">
+          <h2 data-living>Womb Ritual</h2>
+          <WombPreview />
         </section>
 
         <section data-tint="olive" id="journey">

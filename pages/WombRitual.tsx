@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import { mount } from '../components/womb/app.js';
 import '../components/womb/womb.css';
@@ -7,7 +7,8 @@ import '../components/womb/womb.css';
 /** The cycle wheel with Kali at its center. data-clarity-mask keeps session recordings from seeing anyone's cycle. */
 const WombRitual: React.FC = () => {
   const box = useRef<HTMLDivElement>(null), go = useRef(useNavigate());
-  useEffect(() => mount(box.current!, path => go.current(path)), []);
+  const phase = (useLocation().state as { phase?: number } | null)?.phase; // the moon touched on the homepage
+  useEffect(() => mount(box.current!, path => go.current(path), { phase: phase ?? undefined }), []);
   return (
     <>
       <SEOHead

@@ -11,6 +11,7 @@ const navItems = [
   { label: 'Support', id: 'support', path: '/support' },
   { label: 'Community', id: 'community', path: '/community' },
   { label: 'Offerings', id: 'wellness', path: '/offerings' },
+  { label: 'Womb Ritual', id: 'womb', path: '/womb-ritual' },
   { label: 'Wisdom', id: 'wisdom', path: '/wisdom' },
   { label: 'Healing Guides', id: 'guides', path: '/healing-guides' },
   { label: 'Planetary', id: 'planetary', path: '/sky-watch' }
@@ -50,16 +51,16 @@ const Navbar: React.FC = () => {
             id="nav-sun-dock"
             className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#8B7322] shadow-[0_0_15px_#D4AF37] opacity-0"
           />
-          <h2 className="text-lg md:text-xl font-display uppercase tracking-[0.15em] md:tracking-[0.2em] text-[#D4AF37]">
+          <h2 className="text-lg md:text-xl xl:text-lg 2xl:text-xl whitespace-nowrap font-display uppercase tracking-[0.15em] md:tracking-[0.2em] text-[#D4AF37]">
             Nefer Kali Healing
           </h2>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex gap-2 pointer-events-auto items-center">
+        <div className="hidden xl:flex gap-0.5 2xl:gap-1 pointer-events-auto items-center">
           {navItems.map((item) => {
             const isActive = pathname === item.path;
-            const baseClasses = "px-4 py-2 text-xs uppercase tracking-widest rounded-full border transition-all duration-300";
+            const baseClasses = "px-2.5 2xl:px-4 py-2 text-[11px] 2xl:text-xs uppercase tracking-wider 2xl:tracking-widest whitespace-nowrap rounded-full border transition-all duration-300";
             const activeClasses = isActive
               ? "text-[#D4AF37] border-[#D4AF37]/40 bg-[#D4AF37]/10"
               : "text-white/70 border-transparent hover:text-[#D4AF37] hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/5";
@@ -85,7 +86,7 @@ const Navbar: React.FC = () => {
         </div>
 
         {/* Mobile Controls - Cart + Hamburger */}
-        <div className="flex md:hidden items-center gap-2 pointer-events-auto">
+        <div className="flex xl:hidden items-center gap-2 pointer-events-auto">
           <CartIcon />
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -99,14 +100,14 @@ const Navbar: React.FC = () => {
 
       {/* Mobile Menu Overlay */}
       <div
-        className={`fixed inset-0 bg-black/80 backdrop-blur-sm z-[150] transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`fixed inset-0 bg-black/80 backdrop-blur-sm z-[150] transition-opacity duration-300 xl:hidden ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         onClick={() => setMobileMenuOpen(false)}
       />
 
       {/* Mobile Menu Drawer */}
       <div
-        className={`site-menu fixed top-0 right-0 h-full w-[280px] bg-[#0a0a0a] border-l border-white/10 z-[200] transform transition-transform duration-300 ease-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+        className={`site-menu fixed top-0 right-0 h-full w-[280px] bg-[#0a0a0a] border-l border-white/10 z-[200] transform transition-transform duration-300 ease-out xl:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
       >
         {/* Close Button */}

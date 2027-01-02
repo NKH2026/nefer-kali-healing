@@ -12,7 +12,7 @@ const SHELL = `<div class="stage"><canvas id="sky" aria-hidden="true"></canvas>
 <dialog id="sheet" aria-labelledby="hname"><div class="bar"><button data-back>Back</button><div class="moons"></div><button data-close>Close</button></div><div class="view"><canvas id="plant" aria-hidden="true"></canvas><div class="extra"></div></div><div class="words"></div></dialog>`;
 
 /** opts: where the pictures live, and whether to show the preview-only controls. */
-export function mount(root, go, { base = '/womb/', preview = false } = {}) {
+export function mount(root, go, { base = '/womb/', preview = false, phase = 3 } = {}) {
 const ctl=new AbortController(),{signal}=ctl,$=s=>root.querySelector(s),all=s=>root.querySelectorAll(s),DAY=864e5,top=()=>scrollTo({top:0});
 root.innerHTML=SHELL;
 const PHASES=[
@@ -39,7 +39,7 @@ roh:{name:'Rohini',color:[1,.6,.82],on:(d,c)=>d>=4&&d<=c.ov,from:()=>4,to:c=>c.o
  forms:[{name:'Extract',amount:'0.5 to 2 mL',of:'once a day. The right amount depends on the person.',steps:['Shake well.',UNDER]}],links:[['extract','rohini-Traditional-women-s-fertility-wellness-tincture']]}};
 const ICON={sjb:'<path d="M13 24C13 15 13 9 13 3M13 20C7 20 4 16 4 12c5 0 9 3 9 8ZM13 20c6 0 9-4 9-8-5 0-9 3-9 8ZM13 12C9 12 7 9 7 6c4 0 6 2 6 6ZM13 12c4 0 6-3 6-6-4 0-6 2-6 6Z"/>',plus:'<path d="M10 3h6v5l3 4v11a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 7 23V12l3-4ZM10 7h6M13 14v7M9.500 17.500h7"/>',bal:'<path d="M13 3v20M5 8h16M5 8l-3 8a3.500 3.500 0 0 0 6 0ZM21 8l-3 8a3.500 3.500 0 0 0 6 0ZM9 23h8"/>',roh:'<path d="M13 22c-5-3-6-9 0-17 6 8 5 14 0 17ZM13 22C7 23 3 19 2 13c5 0 8 2 11 9ZM13 22c6 1 10-3 11-9-5 0-8 2-11 9Z"/>'};
 const mkCycle=n=>({n,ov:n-(n>=28?14:n>=25?13:12)}),phaseOf=(d,c)=>d<=5?0:d<c.ov-1?1:d<=c.ov?2:3;
-const S={phase:3,herb:null,talking:false,cycle:mkCycle(28),you:null,youKey:0,hold:0,holdI:3,fill:0,breath:0,sky:null,days:[d=>d<=5,d=>d>5&&d<S.cycle.ov-1,d=>d>=S.cycle.ov-1&&d<=S.cycle.ov,d=>d>S.cycle.ov]};
+const S={phase,herb:null,talking:false,cycle:mkCycle(28),you:null,youKey:0,hold:0,holdI:3,fill:0,breath:0,sky:null,days:[d=>d<=5,d=>d>5&&d<S.cycle.ov-1,d=>d>=S.cycle.ov-1&&d<=S.cycle.ov,d=>d>S.cycle.ov]};
 let pick=null,scene=null,me=null; // me = {start (UTC ms), n, day}; lives only in this open page
 const css=c=>`rgb(${c.map(v=>Math.round(255*(.25+.75*v))).join()})`,ico=k=>`<svg viewBox="0 0 26 26" fill="#170d2e" stroke="${css(HERBS[k].color)}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>`;
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())},show=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'});
@@ -69,11 +69,15 @@ const PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l14-8z" 
 let playing=false;const label=()=>{const b=$('#hear');if(b)b.innerHTML=playing?STOP+'Stop the music':PLAY+'Play the music'};
 
 // ---- sound: singing bowls over a low drone
+// Phone speakers cannot play very low notes, so touch screens get a louder mix with higher voices added
+const SMALL=matchMedia('(pointer:coarse)').matches;
+// An iPhone on silent mutes web audio. Once she asks for the music, play it like a music app would.
+let hushed=null;const aloud=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(!hushed&&/iP(hone|ad|od)/.test(navigator.userAgent)){const n=8000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);hushed=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hushed.loop=true;hushed.play().catch(()=>{hushed=null})}}catch(e){}};
 let ac=null,bus=null,timers=[],riser=null;const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}return ac};
-function out(){if(!wake())return null;if(!bus){bus=ac.createGain();bus.gain.value=.5;bus.connect(ac.destination)}return bus}
+function out(){if(!wake())return null;if(!bus){bus=ac.createGain();bus.gain.value=SMALL?1.5:.5;if(SMALL){const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=8;bus.connect(c).connect(ac.destination)}else bus.connect(ac.destination)}return bus}
 function tone(f,g,wait,a,d){if(!out())return;const t=ac.currentTime+.02+wait,o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(e).connect(bus);o.start(t);o.stop(t+a+d+.1)}
-const bowl=(hz,wait=0,k=1)=>[[2,.16],[5.43,.07],[10.7,.03]].forEach(([m,g])=>tone(hz*m,g*k,wait,.012,3.6/Math.sqrt(m))),drone=(hz,len)=>[[1,.22],[1.503,.1],[2.005,.08]].forEach(([m,g])=>tone(hz*m,g,0,1.6,len));
+const bowl=(hz,wait=0,k=1)=>(SMALL?[[2,.14],[4,.13],[5.43,.12],[10.7,.045]]:[[2,.16],[5.43,.07],[10.7,.03]]).forEach(([m,g])=>tone(hz*m,g*k,wait,.012,3.6/Math.sqrt(m))),drone=(hz,len)=>(SMALL?[[1,.1],[2.005,.09],[3.006,.1],[4.01,.09],[6.02,.035]]:[[1,.22],[1.503,.1],[2.005,.08]]).forEach(([m,g])=>tone(hz*m,g,0,1.6,len));
 function hush(){timers.forEach(clearTimeout);timers=[];S.talking=false;playing=false;if(bus){const g=bus;bus=null;g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>g.disconnect(),1800)}const q=$('#panel .say');q&&q.classList.add('quiet');label()}
 // The phase's music, while her lines light up one by one. It plays until she stops it, or for one round when it starts by itself.
 const TUNE=[1,1.5,2,1.335];
@@ -138,10 +142,10 @@ root.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(a&
  if(d.p){if(skip){skip=false;return}const more=playing;hush();S.phase=+d.p;pick=null;paint();more&&music()}
  else if(d.h)meet(d.h);
  else if(d.brew){R.tea=d.brew;askAim()}else if(d.aim){R.aim=d.aim;pour()}else if(d.min)steep(+d.min);else if(d.do)DO[d.do](b);
- else if(b.id==='hear')playing?hush():music();else if(b.id==='t-rite')riteOpen();
+ else if(b.id==='hear'){if(playing)hush();else{aloud();music()}}else if(b.id==='t-rite')riteOpen();
  else if(b.id==='t-day'){const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);if(o)$('#day').innerHTML='';else{dayForm();$('#day').scrollIntoView({behavior:'smooth',block:'center'})}}});
 skyNow();document.addEventListener('visibilitychange',()=>{document.hidden?playing&&hush():skyNow()},{signal});paint();
 const plain=()=>root.classList.add('still');
 try{const r=startScene($('#sky'),$('#wheel'),S,signal,base);r?r.then(s=>{if(!s)return;scene=s;$('#sky').classList.add('on')}).catch(plain):plain()}catch(e){console.warn('The womb page is showing without its moving scene:',e);plain()}
-return()=>{cancelAnimationFrame(raf);held=null;calm(.1);hush();ctl.abort();meetings.end();if(sheet.open)sheet.close();try{ac&&ac.close()}catch(e){}root.innerHTML='';root.classList.remove('rite','still')};
+return()=>{cancelAnimationFrame(raf);held=null;calm(.1);hush();ctl.abort();meetings.end();hushed&&hushed.pause();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}if(sheet.open)sheet.close();try{ac&&ac.close()}catch(e){}root.innerHTML='';root.classList.remove('rite','still')};
 }
