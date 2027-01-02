@@ -48,7 +48,7 @@ const hetHerWombTinctureFAQs = [
     },
     {
         question: 'When should you take Het Her Womb Tincture?',
-        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Glycerin: 1-2 mL daily. Spirits: 0.5-1 mL daily. Can be taken for 30 days only once a year for a complete womb detox.'
+        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Glycerin: 1-2 mL daily. Spirits: 0.5-1 mL daily. Can be taken for 30 days only once a year for a complete womb detox. The 30 days are optional. Take a pregnancy test first, and skip it if you are or might be pregnant, or are trying to conceive.'
     }
 ];
 
@@ -352,6 +352,9 @@ export default function HetHerWombTinctureGuide() {
                                 </p>
                                 <p className="text-rose-200/60 text-sm mt-3 italic">
                                     This should only be done once a year.
+                                </p>
+                                <p className="text-rose-100/80 text-sm sm:text-base mt-3">
+                                    This is optional. Take a pregnancy test first, and do not do it if you are or might be pregnant, or are trying to conceive.
                                 </p>
                                 <p className="text-amber-200/70 text-sm mt-4">
                                     🍂 Take consistently with a <span className="text-amber-300 font-semibold">CLEAN diet</span> for best results.

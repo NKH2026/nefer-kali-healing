@@ -39,7 +39,7 @@ const hetHerWombFAQs = [
     },
     {
         question: 'How do you do a natural womb detox?',
-        answer: 'A natural womb detox involves taking uterine-supporting herbs like St Johns Bush, Blue Vervain, and Red Raspberry Leaf during the luteal phase (after ovulation through menstruation). Het Her Womb PLUS Tea can be taken for up to 30 consecutive days once per year for a complete womb detox.'
+        answer: 'A natural womb detox involves taking uterine-supporting herbs like St Johns Bush, Blue Vervain, and Red Raspberry Leaf during the luteal phase (after ovulation through menstruation). Het Her Womb PLUS Tea can be taken for up to 30 consecutive days once per year for a complete womb detox. The 30 days are optional. Take a pregnancy test first, and skip it if you are or might be pregnant, or are trying to conceive.'
     },
     // Original product questions
     {
@@ -48,7 +48,7 @@ const hetHerWombFAQs = [
     },
     {
         question: 'When should you take Het Her Womb PLUS Tea?',
-        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Steep 1-2 teaspoons in 8-10 oz of hot water for 15-30 minutes. Can be taken for 30 consecutive days only once a year for a womb detox.'
+        answer: 'Start at the beginning of your luteal phase, after ovulation. Stop around day 2 or 3 of your period. Every cycle is different, so these days are a guide. If your period is late, stop and take a pregnancy test. Do not use if you are or might be pregnant. Steep 1-2 teaspoons in 8-10 oz of hot water for 15-30 minutes. Can be taken for 30 consecutive days only once a year for a womb detox. The 30 days are optional. Take a pregnancy test first, and skip it if you are or might be pregnant, or are trying to conceive.'
     },
     {
         question: 'Is St Johns Bush the same as St Johns Wort?',
@@ -279,6 +279,9 @@ export default function HetHerWombPlusTeaGuide() {
                                 </p>
                                 <p className="text-pink-200/60 text-sm mt-3 italic">
                                     This should only be done once a year.
+                                </p>
+                                <p className="text-pink-100/80 text-sm sm:text-base mt-3">
+                                    This is optional. Take a pregnancy test first, and do not do it if you are or might be pregnant, or are trying to conceive.
                                 </p>
                             </div>
                         </div>
