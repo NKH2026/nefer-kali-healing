@@ -138,7 +138,6 @@ const ease=(a,b,k)=>{for(const i in a)if(typeof a[i]==='object')ease(a[i],b[i],k
 const sprite=(P,x,y,w,h,set)=>{use(P,quad,[['p',2]]);gl.uniform4f(P.u.at,x,y,w,h);set&&set(P.u);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
 const light=(x,y,r,c,a)=>sprite(glow,x,y,r,r,u=>gl.uniform4f(u.col,c[0],c[1],c[2],a));
 function draw(now){size();const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!still)time+=dt;const k=still?1:1-Math.exp(-dt*3.2);ease(cur,LOOK[S.phase],k);for(let i=0;i<4;i++)on[i]+=((S.phase===i)-on[i])*(still?1:1-Math.exp(-dt*6));
- talk+=((S.mouth!=null?S.mouth:S.talking?Math.max(0,.45+.55*Math.sin(time*11)*Math.sin(time*6.3+1)+.25*Math.sin(time*17)):0)-talk)*(1-Math.exp(-dt*22));
  if(!still){ax+=(px-ax)*(1-Math.exp(-dt*2.2));ay+=(py-ay)*(1-Math.exp(-dt*2.2))}push+=((S.talking||S.near||hold>.3?1:0)-push)*(1-Math.exp(-dt*1.1));
  breath+=((S.breath||0)-breath)*(still?1:1-Math.exp(-dt*5));hold+=((S.hold||0)-hold)*(1-Math.exp(-dt*12));if(S.flash){flash=1;S.flash=0}flash*=Math.exp(-dt*1.5);
  if(S.you){if(youT!==S.youKey){youT=S.youKey;youP=still?S.you:1;S.t0=time}if(!still){const t=Math.min(1,(time-S.t0)/2.4),e=t*t*(3-2*t);youP=1+(S.you-1)*e}youOn+=(1-youOn)*(1-Math.exp(-dt*4))}else youOn*=Math.exp(-dt*5);

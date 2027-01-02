@@ -11,7 +11,7 @@ const SHELL = `<div class="stage"><canvas id="sky" aria-hidden="true"></canvas>
 </div>
 <dialog id="sheet" aria-labelledby="hname"><div class="bar"><button data-back>Back</button><div class="moons"></div><button data-close>Close</button></div><div class="view"><canvas id="plant" aria-hidden="true"></canvas><div class="extra"></div></div><div class="words"></div></dialog>`;
 
-/** opts: where the pictures and voices live, and whether to show the preview-only controls. */
+/** opts: where the pictures live, and whether to show the preview-only controls. */
 export function mount(root, go, { base = '/womb/', preview = false } = {}) {
 const ctl=new AbortController(),{signal}=ctl,$=s=>root.querySelector(s),all=s=>root.querySelectorAll(s),DAY=864e5,top=()=>scrollTo({top:0});
 root.innerHTML=SHELL;
@@ -35,7 +35,7 @@ plus:{name:'Het Her Womb PLUS',color:[1,.72,.3],on:late,from:c=>c.ov+1,to:c=>c.n
  tea:{put:'1 to 2 teaspoons of Het Her Womb PLUS in 8 to 10 oz of hot water'},links:[['tea','het-her-womb-plus-tea-1-5oz'],['extract','het-her-womb-plus-poly-herbal-menstrual-support']]},
 bal:{name:'Balance',color:[.72,.6,1],on:late,from:c=>c.ov+1,to:c=>c.n+3,start:AFTER,stop:UNTIL,max:LATE,grow:[['sjb','St. John’s Bush'],['mint','Peppermint'],['basil','Holy Basil'],['raspberry','Red Raspberry Leaf'],['ashwagandha','Ashwagandha'],['reishi','Reishi Mushroom'],['burdock','Burdock Root'],['dandelion','Dandelion Root']],sub:'Eight organic herbs, made with devotion to Ma’at',
  forms:[{name:'Extract',amount:'0.5 to 2 mL',of:'once a day',steps:['Shake well.',UNDER]}],links:[['extract','balance-women-s-health-poly-herbal-extract']]},
-roh:{name:'Rohini',color:[1,.6,.82],on:(d,c)=>d>=2&&d<=Math.min(15,c.ov),from:()=>2,to:c=>Math.min(15,c.ov),start:'Start on day 2 of your period',stop:'Continue for about 2 weeks, up to ovulation.',max:LATE,grow:[['shatavari','Shatavari'],['yam','Wild Yam'],['ashwagandha','Ashwagandha'],['basil','Holy Basil'],['thistle','Milk Thistle'],['dandelion','Dandelion Root'],['burdock','Burdock Root'],['clover','Red Clover'],['dongquai','Dong Quai'],['vitex','Vitex'],['schisandra','Schisandra Berry'],['nettle','Nettle Leaf']],sub:'Twelve organic herbs for the season of new growth',
+roh:{name:'Rohini',color:[1,.6,.82],on:(d,c)=>d>=4&&d<=c.ov,from:()=>4,to:c=>c.ov,start:'Start after day 3 of your period',stop:'Continue up to ovulation.',max:LATE,grow:[['shatavari','Shatavari'],['yam','Wild Yam'],['ashwagandha','Ashwagandha'],['basil','Holy Basil'],['thistle','Milk Thistle'],['dandelion','Dandelion Root'],['burdock','Burdock Root'],['clover','Red Clover'],['dongquai','Dong Quai'],['vitex','Vitex'],['schisandra','Schisandra Berry'],['nettle','Nettle Leaf']],sub:'Twelve organic herbs for the season of new growth',
  forms:[{name:'Extract',amount:'0.5 to 2 mL',of:'once a day. The right amount depends on the person.',steps:['Shake well.',UNDER]}],links:[['extract','rohini-Traditional-women-s-fertility-wellness-tincture']]}};
 const ICON={sjb:'<path d="M13 24C13 15 13 9 13 3M13 20C7 20 4 16 4 12c5 0 9 3 9 8ZM13 20c6 0 9-4 9-8-5 0-9 3-9 8ZM13 12C9 12 7 9 7 6c4 0 6 2 6 6ZM13 12c4 0 6-3 6-6-4 0-6 2-6 6Z"/>',plus:'<path d="M10 3h6v5l3 4v11a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 7 23V12l3-4ZM10 7h6M13 14v7M9.500 17.500h7"/>',bal:'<path d="M13 3v20M5 8h16M5 8l-3 8a3.500 3.500 0 0 0 6 0ZM21 8l-3 8a3.500 3.500 0 0 0 6 0ZM9 23h8"/>',roh:'<path d="M13 22c-5-3-6-9 0-17 6 8 5 14 0 17ZM13 22C7 23 3 19 2 13c5 0 8 2 11 9ZM13 22c6 1 10-3 11-9-5 0-8 2-11 9Z"/>'};
 const mkCycle=n=>({n,ov:n-(n>=28?14:n>=25?13:12)}),phaseOf=(d,c)=>d<=5?0:d<c.ov-1?1:d<=c.ov?2:3;
@@ -61,36 +61,33 @@ function paint(){const p=PHASES[S.phase],h=pick&&HERBS[pick];S.herb=h?{color:h.c
  all('.moon').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.phase));all('.herb').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===pick);b.classList.toggle('away',!p.herbs.includes(b.dataset.h))});
  $('#panel').innerHTML=`<div class="head"><h2>${p.name}</h2><span class="tag">${p.moon}, ${whenText(S.phase)}</span></div>
 <p class="say quiet">${p.say.map(s=>`<span>${s}</span>`).join(' ')}</p>
-<button id="hear" class="solid"></button>${preview?`<p class="note" style="margin-top:18px">Try a voice for Kali</p><div class="pick" style="margin-top:6px">${Object.entries(WHO).map(([k,w])=>`<button data-who="${k}" aria-pressed="${k===who}">${w[0]}</button>`).join('')}</div><p class="note">${WHO[who][0]}: ${WHO[who][1]}. AI voices, free to use.</p>`:''}
+<button id="hear" class="solid"></button>
 <dl><div><dt>What is happening</dt><dd>${p.what}</dd></div><div><dt>How it may feel</dt><dd>${p.feel}</dd></div><div><dt>Your intention</dt><dd>${p.aim}</dd></div>
 <div><dt>Herbs for this phase</dt><dd>Touch one to watch it grow.<div class="pick">${p.herbs.map(k=>`<button data-h="${k}" aria-pressed="${k===pick}" aria-haspopup="dialog">${HERBS[k].name}</button>`).join('')}</div></dd></div></dl>
 <p class="care">Do not take these herbs if you are or might be pregnant. Ask your health care provider first if you take medicine or have a health condition. These days are a rough guide. Every womb has its own rhythm, so your cycle may be longer or shorter than 28 days, and it may not follow the moon.</p>`;label();scene&&scene.refresh()}
 const PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l14-8z" fill="currentColor"/></svg>',STOP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/></svg>';
-let playing=false;const label=()=>{const b=$('#hear');if(b)b.innerHTML=playing?STOP+'Stop':PLAY+'Hear Kali'};
+let playing=false;const label=()=>{const b=$('#hear');if(b)b.innerHTML=playing?STOP+'Stop the music':PLAY+'Play the music'};
 
-// ---- sound: a singing bowl and low drone stand in for her voice
+// ---- sound: singing bowls over a low drone
 let ac=null,bus=null,timers=[],riser=null;const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}return ac};
 function out(){if(!wake())return null;if(!bus){bus=ac.createGain();bus.gain.value=.5;bus.connect(ac.destination)}return bus}
 function tone(f,g,wait,a,d){if(!out())return;const t=ac.currentTime+.02+wait,o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(e).connect(bus);o.start(t);o.stop(t+a+d+.1)}
 const bowl=(hz,wait=0,k=1)=>[[2,.16],[5.43,.07],[10.7,.03]].forEach(([m,g])=>tone(hz*m,g*k,wait,.012,3.6/Math.sqrt(m))),drone=(hz,len)=>[[1,.22],[1.503,.1],[2.005,.08]].forEach(([m,g])=>tone(hz*m,g,0,1.6,len));
-function hush(){timers.forEach(clearTimeout);timers=[];S.talking=false;S.mouth=null;playing=false;if(voice){const v=voice;voice=null;v.g.gain.setTargetAtTime(0,ac.currentTime,.08);v.s.stop(ac.currentTime+.5)}if(bus){const g=bus;bus=null;g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>g.disconnect(),1800)}const q=$('#panel .say');q&&q.classList.add('quiet');label()}
-// Kali's voice: one clip for each phase, with the time of each line and how open her mouth is
-let voice=null,who='velvet',VJ=null;const clips={},clip=k=>clips[k]=clips[k]||fetch(`${base}voice/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).catch(()=>{delete clips[k];return null});
-fetch(base+'voice/voices.json').then(r=>r.json()).then(j=>{VJ=j}).catch(()=>{});
-const WHO={velvet:['Velvet','deep and smooth'],mother:['Mother','warm and close'],whisper:['Whisper','soft and breathy'],queen:['Queen','regal, British'],ancient:['Ancient','low and otherworldly']};
-async function speak(){hush();const i=S.phase,p=PHASES[i],q=$('#panel .say');playing=true;label();if(!wake())return;const b=VJ&&await clip(`${who}-${i}`);if(!playing||S.phase!==i)return;
- drone(p.hz,11);bowl(p.hz,0,.55);q.classList.remove('quiet');[...q.children].forEach(s=>s.classList.remove('lit'));
- if(!b){later(hush,9600);[...q.children].forEach((s,k)=>later(()=>s.classList.add('lit'),300+k*2900));return}
- const info=VJ[who][i],s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g).connect(ac.destination);const t0=ac.currentTime+.7;s.start(t0);voice={s,g};const mine=voice;
- const f=()=>{if(voice!==mine)return;const t=ac.currentTime-t0;if(t>info.len){hush();return}info.marks.forEach((m,k)=>{if(t>=m[0]-.05)q.children[k].classList.add('lit')});S.talking=info.marks.some(m=>t>=m[0]-.15&&t<=m[1]+.1);S.mouth=t<0?0:(+info.env[Math.floor(t*20)]||0)/9;requestAnimationFrame(f)};f()}
+function hush(){timers.forEach(clearTimeout);timers=[];S.talking=false;playing=false;if(bus){const g=bus;bus=null;g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>g.disconnect(),1800)}const q=$('#panel .say');q&&q.classList.add('quiet');label()}
+// The phase's music, while her lines light up one by one. It plays until she stops it, or for one round when it starts by itself.
+const TUNE=[1,1.5,2,1.335];
+function music(once){hush();const p=PHASES[S.phase],q=$('#panel .say');playing=true;label();S.talking=true;drone(p.hz,11);bowl(p.hz,0,.9);bowl(p.hz*1.5,3.1,.6);bowl(p.hz*2,6.1,.5);
+ q.classList.remove('quiet');[...q.children].forEach((s,k)=>{s.classList.remove('lit');later(()=>s.classList.add('lit'),300+k*2900)});
+ if(once){later(hush,10500);return}
+ let n=0;const round=()=>{n++;drone(p.hz,11);bowl(p.hz*TUNE[n%4],.4,.7);bowl(p.hz*TUNE[(n+2)%4]*(n%2?1:2),4.6,.4);later(round,8600)};later(round,8600)}
 const murmur=ms=>{S.talking=true;later(()=>{S.talking=false},ms)};
 
 // ---- hold a moon and its light builds
 let held=null;const HOLD=2400;
 function holdOn(b,e){wake();held={i:+b.dataset.p,t:performance.now(),x:e.clientX,y:e.clientY,done:false};S.holdI=held.i;
  const hz=PHASES[held.i].hz;try{if(ac){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;o.type='sawtooth';o2.type='sawtooth';o.frequency.setValueAtTime(hz,t);o2.frequency.setValueAtTime(hz*1.506,t);o.frequency.linearRampToValueAtTime(hz*1.02,t+2.6);f.type='lowpass';f.frequency.setValueAtTime(90,t);f.frequency.exponentialRampToValueAtTime(1500,t+2.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.0001,t+.2);g.gain.exponentialRampToValueAtTime(.11,t+2.5);o.connect(f);o2.connect(f);f.connect(g).connect(ac.destination);o.start();o2.start();riser={o,o2,g}}}catch(x){}
- const tick=()=>{if(!held)return;const q=(performance.now()-held.t-180)/HOLD;S.hold=Math.max(0,Math.min(1,q));scene&&scene.refresh();if(q>=1&&!held.done){held.done=true;S.flash=1;S.hold=0;calm(.5);S.phase=held.i;pick=null;hush();paint();navigator.vibrate&&navigator.vibrate(30);bowl(PHASES[held.i].hz*2,0,1.2);later(speak,900)}else if(!held.done)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+ const tick=()=>{if(!held)return;const q=(performance.now()-held.t-180)/HOLD;S.hold=Math.max(0,Math.min(1,q));scene&&scene.refresh();if(q>=1&&!held.done){held.done=true;S.flash=1;S.hold=0;calm(.5);S.phase=held.i;pick=null;hush();paint();navigator.vibrate&&navigator.vibrate(30);bowl(PHASES[held.i].hz*2,0,1.2);later(()=>music(1),900)}else if(!held.done)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 const calm=s=>{if(riser){const r=riser;riser=null;r.g.gain.cancelScheduledValues(ac.currentTime);r.g.gain.setTargetAtTime(.0001,ac.currentTime,s);r.o.stop(ac.currentTime+s*6);r.o2.stop(ac.currentTime+s*6)}};
 let skip=false;const holdOff=()=>{if(!held)return;skip=held.done;if(!held.done){calm(.12);S.hold=0}held=null;scene&&scene.refresh()};
 all('.moon').forEach(b=>{b.addEventListener('pointerdown',e=>{if(e.button)return;skip=false;holdOn(b,e)});b.addEventListener('contextmenu',e=>e.preventDefault())});
@@ -110,7 +107,7 @@ function findDay(){const v=$('#first').value,err=m=>{$('#derr').textContent=m;$(
  $('#day').innerHTML=isLate?`<p class="big">Your period may be late</p><p>By your numbers, it was due around ${show(next)}. Cycles often shift by a few days.</p><p>Pause the herbs for now. If there is any chance you could be pregnant, take a test.</p><p>${moonLine}</p><div class="acts"><button class="line" data-do="edit">Change my dates</button><button class="line" data-do="clear">Clear</button></div>`
  :`<p class="big">Day ${day}, ${PHASES[ph].name.toLowerCase()}</p><p>Your next period may begin around ${show(next)}.${me.guess?' We used a 28-day cycle because you weren’t sure.':''}</p><p>${moonLine}</p><div class="acts"><button class="line" data-do="edit">Change my dates</button><button class="line" data-do="clear">Clear</button></div><p class="note">This is an estimate. Please don’t use it to prevent or plan a pregnancy.${n>35?' If your cycles are often longer than 35 days, mention it to your health care provider.':''}</p>`;
  $('#t-day').setAttribute('aria-expanded','false');scrollTo({top:0,behavior:'smooth'});bowl(196,0,.8);
- later(()=>{if(!isLate)S.phase=ph;paint();tag.classList.add('on');bowl(PHASES[ph].hz*2,0,1);if(!isLate)later(speak,700)},matchMedia('(prefers-reduced-motion:reduce)').matches?50:2500)}
+ later(()=>{if(!isLate)S.phase=ph;paint();tag.classList.add('on');bowl(PHASES[ph].hz*2,0,1);if(!isLate)later(()=>music(1),700)},matchMedia('(prefers-reduced-motion:reduce)').matches?50:2500)}
 function clearDay(){hush();me=null;S.you=null;S.cycle=mkCycle(28);$('#you').classList.remove('on');$('#day').innerHTML='';$('#t-day').setAttribute('aria-expanded','false');paint()}
 
 // ---- meet the herbs, one idea at a time
@@ -138,12 +135,12 @@ root.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='dform')f
 const DO={edit(){dayForm();$('#t-day').setAttribute('aria-expanded','true')},clear:clearDay,quit:riteClose,breathe,steep(){cancelAnimationFrame(raf);steepAsk()},ready,copy(b){const v=$('#words').value;navigator.clipboard?.writeText(v).then(()=>{b.textContent='Copied'},()=>{$('#words').select();b.textContent='Select and copy'})}};
 root.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();go(a.getAttribute('href'));return}
  const b=e.target.closest('button');if(!b)return;wake();if(sheet.contains(b))return;const d=b.dataset;
- if(d.p){if(skip){skip=false;return}hush();S.phase=+d.p;pick=null;paint()}
+ if(d.p){if(skip){skip=false;return}const more=playing;hush();S.phase=+d.p;pick=null;paint();more&&music()}
  else if(d.h)meet(d.h);
  else if(d.brew){R.tea=d.brew;askAim()}else if(d.aim){R.aim=d.aim;pour()}else if(d.min)steep(+d.min);else if(d.do)DO[d.do](b);
- else if(d.who){who=d.who;hush();paint();speak()}else if(b.id==='hear')playing?hush():speak();else if(b.id==='t-rite')riteOpen();
+ else if(b.id==='hear')playing?hush():music();else if(b.id==='t-rite')riteOpen();
  else if(b.id==='t-day'){const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);if(o)$('#day').innerHTML='';else{dayForm();$('#day').scrollIntoView({behavior:'smooth',block:'center'})}}});
-skyNow();document.addEventListener('visibilitychange',()=>{document.hidden||skyNow()},{signal});paint();
+skyNow();document.addEventListener('visibilitychange',()=>{document.hidden?playing&&hush():skyNow()},{signal});paint();
 const plain=()=>root.classList.add('still');
 try{const r=startScene($('#sky'),$('#wheel'),S,signal,base);r?r.then(s=>{if(!s)return;scene=s;$('#sky').classList.add('on')}).catch(plain):plain()}catch(e){console.warn('The womb page is showing without its moving scene:',e);plain()}
 return()=>{cancelAnimationFrame(raf);held=null;calm(.1);hush();ctl.abort();meetings.end();if(sheet.open)sheet.close();try{ac&&ac.close()}catch(e){}root.innerHTML='';root.classList.remove('rite','still')};

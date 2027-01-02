@@ -13,11 +13,11 @@ const rohiniTinctureFAQs = [
     },
     {
         question: 'What herbs help with fertility and getting pregnant?',
-        answer: 'Herbs that help with fertility include Shatavari (the "Queen of Herbs" for women), Vitex for hormone regulation, Dong Quai ("Female Ginseng"), Wild Yam for progesterone support, Red Clover for uterine health, and Ashwagandha for stress reduction. Rohini Tincture contains all of these plus Milk Thistle, Dandelion Root, Burdock Root, Schisandra Berry, Nettle Leaf, and Holy Basil.'
+        answer: 'Herbs that help with fertility include Shatavari (the "Queen of Herbs" for women), Vitex for hormone regulation, Dong Quai ("Female Ginseng"), Wild Yam, traditionally used to ease cramping and tension, Red Clover for uterine health, and Ashwagandha for stress reduction. Rohini Tincture contains all of these plus Milk Thistle, Dandelion Root, Burdock Root, Schisandra Berry, Nettle Leaf, and Holy Basil.'
     },
     {
         question: 'How can I improve my egg quality naturally?',
-        answer: 'You can improve egg quality naturally with herbs like Shatavari, Ashwagandha, and Dong Quai which support reproductive health. Liver-supporting herbs like Milk Thistle, Dandelion Root, and Burdock Root help detoxify excess hormones. Taking these during the follicular phase (Day 3 to ovulation) supports healthy egg development. Rohini Tincture combines all these herbs specifically for egg quality support.'
+        answer: 'You can improve egg quality naturally with herbs like Shatavari, Ashwagandha, and Dong Quai which support reproductive health. Liver-supporting herbs like Milk Thistle, Dandelion Root, and Burdock Root help detoxify excess hormones. Taking these during the follicular phase (after day 3 of your period, up to ovulation) supports healthy egg development. Rohini Tincture combines all these herbs specifically for egg quality support.'
     },
     // Ingredient-specific questions (so people searching these find Rohini)
     {
@@ -33,8 +33,8 @@ const rohiniTinctureFAQs = [
         answer: 'Dong Quai is known as "Female Ginseng" and has been used for centuries to support menstrual health, fertility, and hormonal balance. It promotes healthy blood flow to the reproductive organs and supports egg quality. Dong Quai is one of the 12 herbs in Rohini Tincture.'
     },
     {
-        question: 'How does Wild Yam support fertility?',
-        answer: 'Wild Yam contains natural compounds that support hormone balance and progesterone production. It has been traditionally used to support fertility, ease menstrual discomfort, and nourish the reproductive system. Wild Yam is included in Rohini Tincture for follicular phase support.'
+        question: 'What is Wild Yam used for?',
+        answer: 'Wild Yam has been traditionally used to ease cramping and tension. Wild Yam is included in Rohini Tincture for follicular phase support.'
     },
     {
         question: 'What are the benefits of Red Clover for fertility?',
@@ -47,7 +47,7 @@ const rohiniTinctureFAQs = [
     },
     {
         question: 'When should I take Rohini Tincture in my cycle?',
-        answer: 'Take Rohini Tincture from Day 3 of menstruation until a few days before ovulation. This is during the follicular phase when eggs are developing. Take 0.5-2 mL daily under the tongue or in room temperature water.'
+        answer: 'Start Rohini Tincture after day 3 of your period and continue up to ovulation. This is during the follicular phase when eggs are developing. Take 0.5-2 mL daily under the tongue or in room temperature water.'
     },
     {
         question: 'What is the difference between Rohini and Balance Tinctures?',
@@ -226,7 +226,7 @@ export default function RohiniTinctureGuide() {
                                 </div>
                                 <div className="bg-amber-900/20 border border-amber-500/20 rounded-xl p-3 text-center">
                                     <p className="text-amber-200 font-semibold">Wild Yam</p>
-                                    <p className="text-amber-100/60 text-xs mt-1">Hormone Support</p>
+                                    <p className="text-amber-100/60 text-xs mt-1">Eases Tension</p>
                                 </div>
                                 <div className="bg-rose-900/20 border border-rose-500/20 rounded-xl p-3 text-center">
                                     <p className="text-rose-300 font-semibold">Ashwagandha</p>
@@ -360,8 +360,8 @@ export default function RohiniTinctureGuide() {
                                 When to Take Rohini Tincture
                             </h2>
                             <p className="text-pink-200/70 mt-3 max-w-2xl mx-auto">
-                                Take at the <span className="text-pink-300 font-semibold">beginning of menstruation</span> up until
-                                a few days before <span className="text-amber-300 font-semibold">Ovulation</span>.
+                                Start <span className="text-pink-300 font-semibold">after day 3 of your period</span> and continue
+                                up to <span className="text-amber-300 font-semibold">ovulation</span>.
                             </p>
                         </div>
 
@@ -394,7 +394,7 @@ export default function RohiniTinctureGuide() {
                                 <h3 className="text-base sm:text-lg font-semibold text-amber-300 mb-4">🐄 Best During Follicular Phase</h3>
                                 <p className="text-amber-100/80 text-sm sm:text-base">
                                     This herbal tincture is best taken during the <span className="text-amber-300 font-semibold">follicular phase</span> —
-                                    from Day 3 of menstruation until a few days before ovulation.
+                                    after day 3 of your period, up to ovulation.
                                 </p>
                                 <p className="text-pink-200/60 text-sm mt-3 italic">
                                     Supports egg development and prepares the body for ovulation.

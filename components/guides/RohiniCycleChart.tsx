@@ -8,8 +8,8 @@ const RohiniCycleChart: React.FC<RohiniCycleChartProps> = ({ className = '' }) =
     // 28 days in the cycle
     const days = Array.from({ length: 28 }, (_, i) => i + 1);
 
-    // Days to take Rohini: Day 3 of menstruation until ovulation (Day 3 → Day 14)
-    const teaDays = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+    // Days to take Rohini: after day 3 of the period, up to ovulation (day 4 to day 14)
+    const teaDays = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 
     // Phase definitions
     const getPhase = (day: number) => {
@@ -54,13 +54,13 @@ const RohiniCycleChart: React.FC<RohiniCycleChartProps> = ({ className = '' }) =
                             {/* Center circle */}
                             <circle cx="100" cy="100" r="35" fill="#1e1b2e" stroke="#f9a8d4" strokeWidth="1" opacity="0.9" />
                             <text x="100" y="92" textAnchor="middle" fontSize="9" fill="#f9a8d4" fontWeight="bold">Take Rohini</text>
-                            <text x="100" y="106" textAnchor="middle" fontSize="8" fill="#fef3c7">Days 3 → 14</text>
+                            <text x="100" y="106" textAnchor="middle" fontSize="8" fill="#fef3c7">Days 4 → 14</text>
 
                             {days.map((day) => {
                                 const pos = getDayPosition(day);
                                 const isTakeDay = teaDays.includes(day);
                                 const phase = getPhase(day);
-                                const isStart = day === 3;
+                                const isStart = day === 4;
                                 const isEnd = day === 14;
 
                                 let fillColor = '#fef3c7';
@@ -143,7 +143,7 @@ const RohiniCycleChart: React.FC<RohiniCycleChartProps> = ({ className = '' }) =
                         <div className="bg-green-900/30 border border-green-500/40 rounded-lg p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
                             <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-green-500 border-2 border-green-300 flex-shrink-0" />
                             <div>
-                                <span className="text-green-400 font-bold block text-sm sm:text-base">▶ START: Day 3</span>
+                                <span className="text-green-400 font-bold block text-sm sm:text-base">▶ START: After day 3</span>
                                 <span className="text-white text-xs sm:text-sm">During menstruation</span>
                             </div>
                         </div>
