@@ -54,6 +54,7 @@ import AdminDrafts from './pages/admin/Drafts';
 import AdminLayout from './components/admin/AdminLayout';
 // Loaded only when an administrator opens it: the 3D world stays out of everyone else's download.
 const JyotishaLoka = React.lazy(() => import('./pages/JyotishaLoka'));
+const WombRitual = React.lazy(() => import('./pages/WombRitual'));
 import ProtectedRoute from './components/admin/ProtectedRoute';
 
 
@@ -77,7 +78,7 @@ const PathQuizLauncher = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   // Stay out of the admin area, and clear of the buy buttons on product pages.
-  if (/^\/(admin|order-confirmation|offerings\/.)/.test(pathname)) return null;
+  if (/^\/(admin|order-confirmation|womb-ritual|offerings\/.)/.test(pathname)) return null;
   return <QuizBoundary><PathQuiz onNavigate={navigate} home={pathname === '/'} path={pathname} /></QuizBoundary>;
 };
 
@@ -117,6 +118,7 @@ const App: React.FC = () => {
               <Route path="/offerings" element={<Shop />} />
               <Route path="/offerings/:slug" element={<ProductDetail />} />
               <Route path="/sea-moss" element={<SeaMoss />} />
+              <Route path="/womb-ritual" element={<React.Suspense fallback={<div style={{ minHeight: '100vh', background: '#090513' }} />}><WombRitual /></React.Suspense>} />
               <Route path="/compare" element={<Compare />} />
               <Route path="/support" element={<Support />} />
               <Route path="/community" element={<Community />} />

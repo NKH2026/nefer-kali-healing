@@ -20,10 +20,13 @@ const LOOK: [RegExp, Tint, boolean?, boolean?][] = [
   [/./, [[0.13, 0.1, 0.03], [0.03, 0.08, 0.05]]],
 ];
 
-/** Backdrop for every public page except the homepage, which has its own. */
+/** Pages with a look of their own: the homepage, the womb ritual and the admin area. */
+const own = (p: string) => p === '/' || p.startsWith('/womb-ritual') || p.startsWith('/admin');
+
+/** Backdrop for every other public page. */
 export default function PageLayer() {
   const { pathname } = useLocation();
-  const off = pathname === '/' || pathname.startsWith('/admin');
+  const off = own(pathname);
   const canvas = useRef<HTMLCanvasElement>(null), scene = useRef<PageScene | null>(null), loading = useRef(false), path = useRef(pathname);
   const [live, setLive] = useState(false);
   path.current = pathname;
@@ -48,7 +51,7 @@ export default function PageLayer() {
           scene.current = new Scene(canvas.current, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           canvas.current.addEventListener('webglcontextlost', () => setLive(false), { once: true });
           setLive(true);
-          if (path.current !== '/' && !path.current.startsWith('/admin')) enter();
+          if (!own(path.current)) enter();
         } catch (err) { console.warn('Pages are showing without their animated layer:', err); }
       })();
     }
@@ -67,5 +70,5 @@ export default function PageLayer() {
 /** Page container: carries the shared look on public pages and leaves the admin area alone. */
 export const SiteMain: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
-  return <main className={`overflow-x-clip${pathname === '/' || pathname.startsWith('/admin') ? '' : ' nk'}`}>{children}</main>;
+  return <main className={`overflow-x-clip${own(pathname) ? '' : ' nk'}`}>{children}</main>;
 };

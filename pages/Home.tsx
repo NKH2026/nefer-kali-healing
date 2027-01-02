@@ -14,7 +14,7 @@ type Product = { id: string; title: string; slug: string; price: number; categor
 type Post = { id: string; title: string; category: string; slug: string };
 
 const SEEKING = [
-  ['My cycle', 'A planner for tracking your rhythm', '/offerings/womb_wellness_journal'],
+  ['My cycle', 'Your womb, the moon and your herbs', '/womb-ritual'],
   ['Rest and ritual', 'Plant guides from our library', '/healing-guides'],
   ['Daily nourishment', 'Getting to know sea moss', '/guides/sea-moss'],
   ['Spiritual study', 'The planets and lunar mansions', '/sky-watch'],
